@@ -72,7 +72,7 @@
 | Procurement lead | The Corporate's person who carries actions back to suppliers | Zyad Hatquai, z.hatquai@gmail.com | The actions, each with the supplier's company name, contact name and contact email, the action, the reason and its status; the coverage counts; never a supplier's answers | Move an action from Open to Sent to supplier to Resubmitted; change their own password |
 | Platform owner | The person who holds the Supabase and Netlify accounts | Zyad Hatquai (the builder) | Everything, in the Supabase dashboard, not in the app | Creates and removes logins, resets passwords, edits the settings row, carries out deletion requests, fixes data; never through a screen of the tool |
 
-> Both named holders are the builder, under two different work emails, for building and testing. The Access Architect seeds the two profiles by these emails. When real people take the roles, the platform owner changes the profile's email (or adds a profile) in the dashboard; the rules do not change.
+> Both named holders are the builder, under two different work emails; confirmed by the builder on 07 December 2026 as the holders for The Corporate, not only for testing. The Access Architect seeds the two profiles by these emails. If another person takes a role later, the platform owner changes the profile's email (or adds a profile) in the dashboard; the rules do not change.
 
 ### Tier
 
@@ -780,7 +780,7 @@ The Project Governor writes this section out as `docs/checks.md`. A failing chec
 - [ ] Claude Code adds `fixtures/dashboard-wave.sql`, runs the data and screen checks it can, and the refusal checks half A as each role and logged out; pastes the results into PROGRESS.md; runs the verifier
 - [ ] Claude Code pushes the branch (confirmed on GitHub); the draft pull request carries it; Netlify builds the Deploy Preview; the builder says *checks* and does the builder rows on the preview, logging in as each named person (half B)
 - [ ] Claude Code runs the reviewer on the branch; blockers fixed; when the builder's rows pass, the pull request is marked ready and the builder merges on GitHub and deletes the branch; main deploys
-- [ ] Before the first supplier wave: the mock seed removed, Supabase on Pro, the bot check decided (Section 15), the real holders of the two roles named and their profiles updated
+- [ ] Before the first supplier wave: the mock seed removed, Supabase on Pro, the bot check decided (Section 15)
 
 ---
 
@@ -795,7 +795,6 @@ The Project Governor writes this section out as `docs/checks.md`. A failing chec
 | Is `https://ecovadis.com` the page the A Path button should open, or is there a customer-specific EcoVadis link or step for sharing a scorecard with The Corporate? Since v2.1 this button is the A Path's single next step. | Builder | Yes, before launch (not before build) |
 | Public URLs for the Supplier Code of Conduct and the Global Environmental Policy (to link from section 01) | Builder | No, added by iteration |
 | Is the questionnaire workbook final for the 2027 cycle (its title and file name say 2026)? The upload reader depends on the workbook's layout: if the workbook is swapped for one with different rows, the reader's expected rows must be updated in the same change. | Builder | Yes for the upload reader: confirm before the build that this layout is the one suppliers will use |
-| Who holds the ESG lead and procurement lead roles when the tool goes to The Corporate (today both are the builder under two emails)? Their profiles are updated by the platform owner. | Builder | No, before the first supplier wave |
 | Are the matrix thresholds (exposed: 1 or more of 3; managed: 3 or more of 5) right for Wave 1? They are a sorting aid, not a score; changing them is a fix in one place. | Builder, with the programme team | No |
 | Should a dashboard user's name stay on their decisions after they leave, or be replaced with "former user" at once? (Default in Section 7: kept until they ask.) | Builder, with the privacy contact | No, before launch |
 
