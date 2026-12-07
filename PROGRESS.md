@@ -2,15 +2,15 @@
 
 > Claude Code: read this file at the start of every session, before touching anything. Update it at every save point. Replace content, do not append. History lives in git.
 
-**Session:** 5
-**Last updated:** 23 November 2026
+**Session:** 6
+**Last updated:** 07 December 2026
 **Live URL:** https://supplier-portal-cohort-3.netlify.app/ [Rule: fill in after the first successful deploy]
 **First deploy:** 9 November 2026 [Rule: the date the first pull request was merged with all builder checks passing; a record only]
 **Stage:** business logic and database [Rule: one of business logic and database / second screen and access design / login and access rules together / deploy and maintain. Decided by what exists, never by a week or version.]
 **Supabase project:** created by the builder on 16 November 2026: "the-corporate-sustainability", ref huahhrvlvkqktvvimylo, URL https://huahhrvlvkqktvvimylo.supabase.co, eu-central-1 (Frankfurt), Free plan [Rule: the only place project existence is recorded]
 
 ## Plan for this session
-Session 5 (23 November 2026), lane: fix (record only, no code change). v2.1 reached main without a dated builder record. Plan: compare the merged code with the reviewed branch head; the builder runs every builder row of docs/checks.md on the live site; Claude Code re-runs R1 and D16 at database level and checks the bucket (D21); record the results in docs/checks.md and here; load the builder's mock Wave 1 seed (28 submissions) for the dashboard design, adjusted to the v2.1 number rule; close D21 once the builder deletes the bucket; add a read-only export query (tools/export_dashboard.sql) for the dashboard CSV; push this branch. [Rule: Claude Code opens in plan mode, states the lane, proposes the plan and writes the approved plan here (3 to 8 lines). Replaced each session.]
+Session 6 (07 December 2026), lane: change to v3.0, the dashboard (intent docs/intent-2026-12-07.md). Order set by the builder, with a stop for the builder's OK after each step: 1. Tool Architect, Iteration Mode: spec v3.0 (done, confirmed). 2. Access Architect, full run: access-matrix.md and user-stories.md (done). 3. Project Governor, Iteration Mode: CLAUDE.md and docs/checks.md for v3.0 (next). Then the build plan, which needs the builder's approval before any code or database change. One draft pull request. [Rule: Claude Code opens in plan mode, states the lane, proposes the plan and writes the approved plan here (3 to 8 lines). Replaced each session.]
 
 ## Current state
 The page is live at https://supplier-portal-cohort-3.netlify.app/ at v2.1; the code on main is identical to the reviewed branch head f136989. The builder checked every builder row on the live site on 23 November 2026 (all PASS). Supabase is connected to the Netlify site (keys start with sb_).
@@ -113,4 +113,10 @@ Reported by the builder on 16 November 2026: all builder checks (S1 to S12 on th
 [Rule: deferred and approved items live here, nowhere else. When the spec is revised, review this list: an item now in scope is promoted into Remaining work and removed from here, with a Build decisions line saying so. Nothing here is built without being promoted.]
 
 ## Notes for next session
+Paused on 07 December 2026, after step 2 of the v3.0 change. Resume in this order:
+1. Claude Code: run the Project Governor in Iteration Mode for v3.0 (CLAUDE.md and docs/checks.md, keeping every existing Hard Rule and Supabase rule word for word unless the change needs it, and naming the ones that change; add "procurement checks the EcoVadis links" to the Backlog). Stop for the builder's OK.
+2. Claude Code: propose the build plan for v3.0. Builder: approve it. No code and no database change before that.
+3. Claude Code: build on this branch; the draft pull request carries it.
+4. Builder: open the Deploy Preview and run your checks for this change (say *checks* to get the list).
+Done so far: spec v3.0 confirmed (docs/product-spec.md); dashboard designs in reference/dashboard/; access-matrix.md and user-stories.md full run for v3.0; in-app admin for the ESG lead recorded as v3.1.
 [Rule: the builder writes here between sessions. Claude Code reads these aloud at session start, acts on them, then clears this section.]
