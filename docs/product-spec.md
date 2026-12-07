@@ -663,7 +663,7 @@ Claude Code builds nothing listed here.
 | Reading an EcoVadis scorecard to fill in the questionnaire (upload a scorecard, extract its answers) | Builder, 07 December 2026: a later change; for now EcoVadis suppliers get the same three decisions |
 | Procurement checks the EcoVadis links | Builder, 07 December 2026: Backlog |
 | Changing or withdrawing a review decision in the tool | One decision per submission in v3.0; the platform owner corrects a mistake in the dashboard |
-| A screen to edit the wave settings (invited, target) or to manage users | The platform owner does both in the Supabase dashboard |
+| **v3.1: the ESG lead as in-app admin**: add users as ESG lead or procurement lead, reset passwords, and the rest of the admin list confirmed in that change | Builder, 07 December 2026: a v3.1 change. In v3.0 the platform owner does the admin work (users, passwords, wave settings, corrections) in the Supabase dashboard |
 | Email to procurement when an action is created, or to a supplier about an action | No sending domain; procurement sees new actions on its screen |
 | An export button on the dashboard | The platform owner's CSV comes from `tools/export_dashboard.sql` |
 | Magic link, self-service password reset, OAuth or single sign-on | The upgrade path, in the handover package (Section 6) |
