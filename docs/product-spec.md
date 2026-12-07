@@ -1,28 +1,29 @@
 # Product Spec: Supplier Sustainability Portal
 
-**Version:** 2.1
-**Date:** 20 November 2026
+**Version:** 3.0
+**Date:** 07 December 2026
 **Author:** Zyad Hatquai
 **Status:** Confirmed
 > Set to Confirmed by the Tool Architect when the builder confirmed the Phase 10 summary. The Project Governor accepts only this status.
 
 ---
-
 ## Section 1: Tool Summary
 
 **Tool name:** Supplier Sustainability Portal
 
-**What it does:** A single public web page that explains The Corporate's supply chain sustainability programme to its Tier 1 suppliers and lets each supplier take the required action on the page itself. A supplier with an EcoVadis scorecard records a short entry and goes to EcoVadis (A Path). A supplier without one submits The Corporate's questionnaire on the page, in one of two ways: by filling in a form, or by uploading the filled Excel workbook (B Path). Every submission is reviewed by the supplier, confirmed, and then saved. An uploaded workbook is only read to fill in the answers on screen; the file itself is never kept, and the confirmed answers are the submission.
+**What it does:** A single public web page that explains The Corporate's supply chain sustainability programme to its Tier 1 suppliers and lets each supplier take the required action on the page itself. A supplier with an EcoVadis scorecard records a short entry and goes to EcoVadis (A Path). A supplier without one submits The Corporate's questionnaire on the page, in one of two ways: by filling in a form, or by uploading the filled Excel workbook (B Path). Every submission is reviewed by the supplier, confirmed, and then saved. An uploaded workbook is only read to fill in the answers on screen; the file itself is never kept, and the confirmed answers are the submission. Behind a login, the same tool has a dashboard for two named people at The Corporate: the ESG lead reads every submission, sorts the questionnaire suppliers with an on-screen matrix and records a decision on each one; the procurement lead sees the actions the ESG lead passes on and tracks each one until the supplier resubmits. Procurement never sees a supplier's answers.
 
-**Who uses it:** Procurement contacts at The Corporate's 500+ Tier 1 suppliers, across all sourcing categories. They arrive from one link, issued through the Procurement Portal and reinforced by account manager outreach.
+**Who uses it:** Procurement contacts at The Corporate's 500+ Tier 1 suppliers, across all sourcing categories, on the public page. They arrive from one link, issued through the Procurement Portal and reinforced by account manager outreach. Behind the login: The Corporate's ESG lead and procurement lead, one named person each (Section 2).
 
 **Why it exists:** The Corporate reports value-chain sustainability performance under CSRD from the 2026 reporting cycle, and about 71% of its footprint sits with suppliers. Long manual surveys produce low response rates, and answers returned by email cannot be counted or compared. This page gives every supplier one clear route and gives The Corporate the answers in one place: ask once, and do not make suppliers with a recognised third-party rating repeat the work (the Smart Intake rule).
 
-**Build status:** Iteration. The previous version is v2.0 (16 November 2026, Tier 2): submission through the tool by an on-page form or a workbook upload, a short record on the A Path, a database and private file storage. v2.0 was built on the branch `claude/affectionate-ptolemy-udznhn` (pull request 4), tested by the builder on its Deploy Preview on 20 November 2026 and not merged; the live site still runs v1.0 (9 November 2026, Tier 1, no database). This build (v2.1) changes four things found in that test, inside the same tier and access model: the A Path confirmation becomes one clear next step (Go to EcoVadis) with less text before the form; the seven Quantitative questions accept a number only, with their unit shown, checked on the page and again in the submit function; an uploaded workbook is read but never stored (no file storage, the bucket is removed); the supersede rule is confirmed unchanged. v2.1 ships in the same pull request as v2.0. The repo, the Netlify site, the live address and the Supabase project stay the same. Intent notes: `intent-2026-11-16.md` (v2.0) and `intent-2026-11-20.md` (v2.1). Source documents are unchanged: Supplier Engagement Programme 2026 Program Charter v1.0, Procurement Sustainability Strategy 2026 v1.0, and the Supplier Sustainability Assessment 2026 workbook. The programme documents are named "2026". This page runs the **2027 cycle**: all Charter dates are carried forward by one year (builder decision, 9 November 2026).
+**Build status:** Iteration. The previous version is v2.1 (20 November 2026, Tier 2, live since the builder's checks on 23 November 2026): a public page where suppliers submit by a short EcoVadis entry, an on-page form or a workbook upload; answers saved to Supabase through the `submit` function; nothing ever read back. This build (v3.0) adds the dashboard, a second view of the same tool behind a login: two named roles (ESG lead, procurement lead) with email and password login, accounts created by the builder; the ESG lead's review screen and the procurement actions screen, laid out after the two Week 4 designs in `reference/dashboard/` and reading live data; the ESG lead's review decisions and the hand-off of actions to procurement saved in the database; a settings row for the wave's invited count and target. The supplier page does not change, except the About page (one line on the dashboard, version 3.0). The access model moves from A1 to A3 and the tier from 2 to 3, so the version is 3.0. The repo, the Netlify site, the live address and the Supabase project stay the same. The two designs are the layout reference only: where their text differs from this spec (the coverage target, the decision and status names, the 10-row queue limit, the "Design only" notes), this spec wins. Intent notes: `intent-2026-11-16.md` (v2.0), `intent-2026-11-20.md` (v2.1) and `intent-2026-12-07.md` (v3.0). Source documents are unchanged: Supplier Engagement Programme 2026 Program Charter v1.0, Procurement Sustainability Strategy 2026 v1.0, and the Supplier Sustainability Assessment 2026 workbook. The programme documents are named "2026". This page runs the **2027 cycle**: all Charter dates are carried forward by one year (builder decision, 9 November 2026).
 
 > **What this change overrides in CLAUDE.md** (the Project Governor rewrites them in Iteration Mode): "no database", "no form", "nothing stored", the footer line "This page does not collect or store any information about you", the "Return by email" rule, and the out-of-scope entries for upload and storing submissions. Still true: no cookies, no tracking, no analytics, no script beyond the page's own, the only external resource the page loads is the Google Fonts stylesheet, no credential in any file.
 >
 > **What v2.1 overrides in CLAUDE.md** (the Project Governor rewrites them in Iteration Mode): the storage bucket `submission-files`, `file_path` set on uploads, the upload of the file by `submit`, the 4 MB file limit on `submit` (it stays on `parse-workbook`), and the A Path's three numbered steps and its confirmation text.
+>
+> **What v3.0 overrides in CLAUDE.md** (the Project Governor rewrites them in Iteration Mode, and says which ones change): "no login" and "Supabase Auth: none configured"; "No screen reads a stored record"; "The browser never talks to Supabase and the page loads no Supabase library" (it stays true for the supplier page; the dashboard pages talk to Supabase as the signed-in user with the publishable key, through a copy of the Supabase library served from the site itself); "No profiles table"; Auth section of supabase-setup.md ("none yet"); "anon has no policy and no grant on any table" stays, and signed-in roles get exactly the rules in `access-matrix.md`; the out-of-scope entry for the dashboard. Still true: no cookies, no tracking, no analytics, no script from another address (the only external resource is the Google Fonts stylesheet), no credential in any file, the supplier page stores nothing in the browser, suppliers never read anything back, every public write goes through `submit`.
 
 ---
 
@@ -38,37 +39,48 @@
 | D2 Session | Data enters during use and disappears when the tab closes. | No |
 | D3 Persisted | Data is written to a database. Supabase required. | **Yes** |
 
-**Reason:** Suppliers submit answers that The Corporate must be able to find and read after the session ends, so the data must persist.
+**Reason:** Suppliers submit answers that The Corporate must be able to find and read after the session ends, and the ESG lead's decisions and procurement's actions must be kept; the login also needs user accounts, which live in the database.
 
 **D3 triggers (check all that apply):**
 - [x] Data must be retrievable after the session ends
 - [x] Multiple sessions contribute to the same dataset
-- [ ] An audit trail or history is needed
-- [x] Data submitted by one person must be visible to another (The Corporate's programme team reads what suppliers submit)
+- [x] An audit trail or history is needed (who decided what and when; who moved an action and when)
+- [x] Data submitted by one person must be visible to another (the ESG lead reads what suppliers submit; procurement reads the actions the ESG lead passes on)
 - [ ] Results must be accessible via a URL after the session ends
-- [ ] Files uploaded by users must be stored and retrievable later (no longer: since v2.1 an uploaded workbook is read and not kept)
+- [ ] Files uploaded by users must be stored and retrievable later (no: since v2.1 an uploaded workbook is read and not kept)
 
 ### Access Model
 
-**Decision:** A1
+**Decision:** A3
 
 | Label | What it means | This tool? |
 |-------|--------------|-----------|
-| A1 Public | Anyone with the URL can use it. No login. | **Yes** |
+| A1 Public | Anyone with the URL can use it. No login. | The supplier page only: suppliers use it without a login |
 | A2 Authentication | Users must log in, same rights for all. | No |
-| A3 Authorization | Users must log in and have different roles. | No |
+| A3 Authorization | Users must log in and have different roles. | **Yes** |
 
-**Reason:** The page is one link sent to 500+ suppliers. A login would add friction, and the Charter lists supplier accounts as out of scope. Suppliers only write; they can never read anything back.
+**Reason:** Two people at The Corporate log in and have different rights: the ESG lead reads supplier answers and decides; the procurement lead sees only the actions passed on, never the answers. The supplier page stays open to anyone with the link, without a login, as the no-login route of this A3 tool; suppliers only write and never read anything back.
 
-> **Target, not state:** A1 is the target for the supplier side. A later dashboard for The Corporate's own team (not in this build) is a second view of the same tool behind a login. When it is specced, the access model becomes A3 and the version moves to v3.0. This build adds no login and no profile table.
+> **Target, not state:** where the build stands (whether the login is on yet) lives in PROGRESS.md, never here. The two Week 4 designs in `reference/dashboard/` are the fixture-data MVP of the two screens (made-up rows, no database read, no actions), so that stage is done; the login, the access rules, the Change password screen and the screens' actions are built together, in one build, after the Access Architect's full run.
+
+### If Access Model is A3: the roles
+
+| Role name | Who this is | Named first holder (name, work email) | What they can see | What they can do |
+|-----------|------------|----------------------------------------|-------------------|-----------------|
+| Supplier (no login) | A procurement contact at a Tier 1 supplier, on the public page | Not applicable: anyone with the link | Nothing stored, ever | Submit through `submit` (A Path entry, form or upload), as in v2.1 |
+| ESG lead | The Corporate's person who reviews supplier submissions | Zyad Hatquai, z.hatquai@sustainos.io | Every `received` submission and its answers; the coverage settings; every decision and action and its status | Record one decision per submission (Accept, Ask clarification, Ask for change, with a reason for the two asks); each ask creates one action for procurement; change their own password |
+| Procurement lead | The Corporate's person who carries actions back to suppliers | Zyad Hatquai, z.hatquai@gmail.com | The actions, each with the supplier's company name, contact name and contact email, the action, the reason and its status; the coverage counts; never a supplier's answers | Move an action from Open to Sent to supplier to Resubmitted; change their own password |
+| Platform owner | The person who holds the Supabase and Netlify accounts | Zyad Hatquai (the builder) | Everything, in the Supabase dashboard, not in the app | Creates and removes logins, resets passwords, edits the settings row, carries out deletion requests, fixes data; never through a screen of the tool |
+
+> Both named holders are the builder, under two different work emails, for building and testing. The Access Architect seeds the two profiles by these emails. When real people take the roles, the platform owner changes the profile's email (or adds a profile) in the dashboard; the rules do not change.
 
 ### Tier
 
-**Tier:** 2 (D3 + A1: Netlify and Supabase, no login)
+**Tier:** 3 (D3 + A3: Netlify and Supabase with Auth and row-level rules)
 
 ### Standalone or Stack
 
-**This tool is:** Standalone. It shares no database with any other tool. The later dashboard is a second view of this same tool, not a second tool: one repo, one site.
+**This tool is:** Standalone. It shares no database with any other tool. The dashboard is a second view of this same tool behind the login, not a second tool: one repo, one site, one CLAUDE.md. Nobody other than the builder owns, hosts or retires either side on its own.
 
 ---
 
@@ -90,12 +102,14 @@ No arm is active.
 
 > Natural-language search over documents is outside this framework and is not part of this tool.
 
-### Public-tool protections (A1 with a form)
+### Public-tool protections (the no-login supplier page, with a form)
 
 | Detail | Answer |
 |--------|--------|
-| Protections | Every public write goes through a Netlify Function that holds the Supabase secret key. The browser never writes to a table and never talks to Supabase. The function refuses an oversized body, refuses any request that carries a file, validates every field (including the number-only questions) and applies the supersede rule (Section 9). No anon policy and no anon grant on any table. No storage bucket exists. No rate limit. |
+| Protections | Every public write goes through a Netlify Function that holds the Supabase secret key. The supplier page never writes to a table and never talks to Supabase. The function refuses an oversized body, refuses any request that carries a file, validates every field (including the number-only questions) and applies the supersede rule (Section 9). No anon policy and no anon grant on any table. No storage bucket exists. No rate limit. |
 | Bot check | **Bot check: not in this version (known risk, see caution).** The caution is in Section 15. |
+
+The dashboard adds no arm: no email is sent when a decision or an action is made (procurement sees new actions on its screen), and there is no export button (the platform owner's CSV comes from `tools/export_dashboard.sql`, outside the tool).
 
 ---
 
@@ -105,18 +119,19 @@ No arm is active.
 
 | Detail | Answer |
 |--------|--------|
-| Frontend framework | HTML/CSS/JS, no framework, no build step for the page. One `index.html` with linked CSS and JS, plus a static `about.html`. |
-| Server code | Two Netlify Functions in `netlify/functions/`: `parse-workbook` (reads an uploaded workbook and returns its answers, stores nothing, keeps no file) and `submit` (validates and saves a confirmed submission: rows only, never a file). Node, with one `package.json` for the function dependencies (a library that reads .xlsx files, chosen by Claude Code in its plan) and the Supabase client. The page itself loads no library. |
+| Frontend framework | HTML/CSS/JS, no framework, no build step. The supplier page: one `index.html` with linked CSS and JS, plus a static `about.html`. The dashboard: pages under `/dashboard/` (log in, change password, ESG lead review, procurement actions) with their own linked CSS and JS. The dashboard uses the Supabase JavaScript library (supabase-js v2) as a pinned copy served from the site itself (`site/dashboard/vendor/`), never from another address. The supplier page loads no Supabase library. |
+| Server code | Three Netlify Functions in `netlify/functions/`: `parse-workbook` (reads an uploaded workbook and returns its answers, stores nothing, keeps no file), `submit` (validates and saves a confirmed submission: rows only, never a file) and (v3.0) `dashboard-config` (returns the project address and the publishable key, both public, from the Netlify environment, so no key is written into a committed file; it touches no table). Node, with one `package.json` for the function dependencies (a library that reads .xlsx files, chosen by Claude Code in its plan) and the Supabase client. The page itself loads no library. |
 | Deployment target | Netlify |
 | Deployment | GitHub push, then Netlify auto-deploy. Always a branch, one per session (one intent). Claude Code works on the session's branch and pushes it; it never pushes to main or merges. The session ends with a pull request the builder opens on GitHub (Compare and pull request). Netlify builds a Deploy Preview of it, the builder runs the builder rows of `docs/checks.md` there, merges on GitHub and deletes the branch, and main deploys. A preview shows the branch's screens against the one live database, so migrations are additive (never drop or rename in the same change) and a table with real rows is exported before a migration touches it. Netlify is not connected to Claude: no Netlify connector or MCP is used. |
 | Supabase and Netlify connection | **The Supabase extension in Netlify, never copy-paste.** Netlify dashboard, Extensions, Supabase, Install; then on the site, Connect, sign into Supabase, pick the project `the-corporate-sustainability` and the framework (choose Other and set the prefix to `VITE_` if Vite is not listed). The extension writes the project address and keys into the site's environment. Then redeploy. **When:** the project is new, so this is done after Claude Code creates it in the build session and before the first functional deploy. **Key check, once:** the values should start with `sb_`; if they start with `eyJ`, the extension wrote the retiring legacy keys, and the secret key's rotation becomes a dated handover item. A Netlify-to-Supabase link, set once; it has nothing to do with Claude. |
-| Platform owner | The builder, on their own Netlify and Supabase accounts. (Builder decision default; change if the page moves to a company account. The handover package covers the move.) |
+| Platform owner | The builder, on their own Netlify and Supabase accounts. (Builder decision default; change if the page moves to a company account. The handover package covers the move.) The platform owner creates the two logins, resets passwords and edits the settings row in the Supabase dashboard. |
+| Login on Deploy Previews | Password login needs no redirect. The Supabase redirect-URL allowlist still carries the production URL (`https://supplier-portal-cohort-3.netlify.app/**`) and the preview wildcard (`https://*--supplier-portal-cohort-3.netlify.app/**`), so the generated invite and recovery links of the upgrade path (Section 6) work on both. A one-time setting in the Supabase dashboard (Authentication, URL Configuration). |
 
-**GitHub:** the repo `ZHatquai/supplier-portal-cohort-3` exists and is reused. The new intent note and this spec travel with the build in the session's pull request.
+**GitHub:** the repo `ZHatquai/supplier-portal-cohort-3` exists and is reused. The new intent note, the two dashboard designs (`reference/dashboard/`, never served) and this spec travel with the build in the session's pull request.
 
 ### Supabase project
 
-**Supabase project status:** Existing. Created by the builder on 16 November 2026 (v2.0 build session): `the-corporate-sustainability`, ref `huahhrvlvkqktvvimylo`, EU region Frankfurt (eu-central-1). Connected to the Netlify site with the Supabase extension; the builder confirmed on 20 November 2026 that the key values start with `sb_`. Claude Code reads `docs/supabase-setup.md` before any schema change.
+**Supabase project status:** Existing. Created by the builder on 16 November 2026 (v2.0 build session): `the-corporate-sustainability`, ref `huahhrvlvkqktvvimylo`, EU region Frankfurt (eu-central-1). Connected to the Netlify site with the Supabase extension; the builder confirmed on 20 November 2026 that the key values start with `sb_`. Claude Code reads `docs/supabase-setup.md` before any schema change. It holds the mock Wave 1 seed (28 submissions on @example.com), which the dashboard reads until the seed is removed before the first supplier wave. v3.0 adds tables and Auth settings only; nothing existing is dropped or renamed.
 
 **Supabase plan:** Free, for building and testing: no backups, and paused after roughly one week without use. **Switches to Pro before the first supplier wave** (about 25 US dollars a month per organisation; daily backups kept 7 days; never paused). The handover package explains the cost.
 
@@ -127,21 +142,20 @@ No arm is active.
 | Project ID | huahhrvlvkqktvvimylo |
 | Region | EU, Frankfurt (eu-central-1), because the data is personal data of suppliers' staff |
 
-> The project exists. v2.1 changes it through one named migration (Section 14) and the builder's removal of the bucket on the Supabase Storage page.
+> The project exists. v3.0 changes it through named migrations (Section 14): new tables, rules and narrow functions, additive only; and the Auth settings (confirm email off, sign-ups off) set once in the dashboard.
 
-**supabase-setup.md:** exists (written in the v2.0 build session), updated whenever the database is touched. It records the project name and ID, all tables and fields, RLS policies, and (since v2.1) that no storage bucket is used.
+**supabase-setup.md:** exists (written in the v2.0 build session), updated whenever the database is touched. It records the project name and ID, all tables and fields, RLS policies, (since v2.1) that no storage bucket is used, and (v3.0) the Auth settings, the profiles and the new tables.
 
 ### Stack
 
 Not applicable. Standalone.
 
 ---
-
 ## Section 5: Data Architecture
 
 ### What is collected or stored
 
-All of it is provided by the supplier on the page, except the fields marked Automatic. Suppliers never read anything back.
+The two supplier tables are provided by the supplier on the page, except the fields marked Automatic. Suppliers never read anything back. The four v3.0 tables (below the question list) are written by the ESG lead, the procurement lead and the platform owner.
 
 **Table `submissions`: one row per confirmed submission** (the A Path short entry, a form submission or an upload)
 
@@ -184,9 +198,9 @@ All of it is provided by the supplier on the page, except the fields marked Auto
 |--------|--------|
 | Main record | One row = one confirmed submission |
 | States, in order | `received`; a newer submission from the same company and email changes the older one to `superseded` (final) |
-| Login-ready columns | `created_by`, `status`, `created_at`, `updated_by`, `updated_at` on both tables. No `profiles` table: no login target is named yet (Section 6). |
+| Login-ready columns | `created_by`, `status`, `created_at`, `updated_by`, `updated_at` on both tables. Suppliers have no login, so `created_by` stays empty on submissions. v3.0 adds `profiles` (Section 6 names the login targets). |
 
-**Derived or calculated data:** No. Nothing is scored or calculated. The PFAS answer is stored like any other; there is no automatic flag.
+**Derived or calculated data:** Not stored. The dashboard works out exposure and management points and a quadrant on screen, each time it loads, to order the ESG lead's queue (Section 9). Nothing calculated is saved: no score, no quadrant, no flag column. The PFAS answer is stored like any other; there is no automatic decision.
 
 ### The question list (the form, the upload reading and `submission_answers` all use it)
 
@@ -223,15 +237,98 @@ Thirty questions from the sheet "Supplier Assessment 2026" of the workbook, in t
 
 Each question except S1-1 to S1-3 also has an evidence note field (the workbook's column F). The declaration at the bottom of the workbook (row 43) is not read from the file: on both routes the supplier types the declaration in the tool (Section 8, Review and confirm).
 
+### v3.0 tables: the dashboard
+
+**Table `profiles`: one row per person who may log in**
+
+| Field name | Plain language label | Data type | Who provides it | Required? |
+|-----------|---------------------|-----------|----------------|-----------|
+| id | Profile reference | Unique id | Automatic | Yes |
+| email | Work email, lower-cased; the link to the login | Text, unique | Platform owner (seeded) | Yes |
+| display_name | Name shown on the screens | Text | Platform owner (seeded) | Yes |
+| role | `esg_lead` or `procurement_lead` | Text, one of two | Platform owner (seeded) | Yes |
+| active | Whether this person may use the dashboard | Yes/No, default Yes | Platform owner | Yes |
+| auth_user_id | The Supabase login this profile belongs to; empty until the login exists, then filled by a trigger that matches the login's email | Id | Automatic | No |
+| created_at, updated_at | Audit columns | Date | Automatic | Yes |
+
+Seeded with two rows: ESG lead, Zyad Hatquai, z.hatquai@sustainos.io; procurement lead, Zyad Hatquai, z.hatquai@gmail.com. A login whose email matches no active profile reaches nothing.
+
+**Table `review_decisions`: one row per decision, at most one per submission**
+
+| Field name | Plain language label | Data type | Who provides it | Required? |
+|-----------|---------------------|-----------|----------------|-----------|
+| id | Decision reference | Unique id | Automatic | Yes |
+| submission_id | Which submission (a `received` one at the moment of deciding) | Id, unique | ESG lead (by opening the supplier) | Yes |
+| decision | `accept`, `ask_clarification` or `ask_for_change` | Text, one of three | ESG lead | Yes |
+| reason | What the ESG lead asks the supplier, in plain words | Text, up to 2,000 characters | ESG lead | Yes for the two asks; empty allowed for accept |
+| created_by | The ESG lead's profile | Id | Automatic | Yes |
+| created_at | When decided | Date and time | Automatic | Yes |
+
+A decision is never edited or deleted from the tool. Changing a decision is out of scope in v3.0 (Section 12); the platform owner corrects a mistaken one in the dashboard.
+
+**Table `procurement_actions`: one row per action passed to procurement**
+
+| Field name | Plain language label | Data type | Who provides it | Required? |
+|-----------|---------------------|-----------|----------------|-----------|
+| id | Action reference | Unique id | Automatic | Yes |
+| decision_id | The decision that created it | Id, unique | Automatic | Yes |
+| submission_id | The submission it is about | Id | Automatic | Yes |
+| action | `clarification` or `change` (from the decision) | Text | Automatic | Yes |
+| status | `open`, `sent_to_supplier` or `resubmitted` | Text, default `open` | Procurement lead (the two moves) | Yes |
+| created_by, created_at | Who passed it on (the ESG lead) and when | Id, date and time | Automatic | Yes |
+| sent_at, resubmitted_at | When procurement made each move | Date and time | Automatic | No |
+| updated_by, updated_at | Who last moved it and when | Id, date and time | Automatic | No |
+
+The reason is read from the decision; it is not copied.
+
+**Table `programme_settings`: one row**
+
+| Field name | Plain language label | Data type | Who provides it | Required? |
+|-----------|---------------------|-----------|----------------|-----------|
+| id | Always 1 (a check allows one row only) | Number | Automatic | Yes |
+| wave_name | The wave shown on the screens | Text | Platform owner | Yes |
+| invited_count | Suppliers invited in this wave | Whole number, at least 0 | Platform owner | Yes |
+| target_count | Response target in this wave | Whole number, 0 to invited_count | Platform owner | Yes |
+| updated_at | When last changed | Date and time | Automatic | Yes |
+
+Seeded with "Wave 1", 50 invited, target 43. The platform owner changes it in the Supabase Table Editor; no screen edits it.
+
+**The dashboard's main records and their states**
+
+| Record | States, in order |
+|--------|------------------|
+| A `received` submission, seen by the ESG lead | "To decide" (no decision row), then decided (Accept, Ask clarification or Ask for change); final for that submission. A newer submission with the same key supersedes it and starts again at "To decide"; the old decision stays with the superseded row. |
+| A procurement action | `open` (created with the ask), `sent_to_supplier` (procurement has contacted the supplier), `resubmitted` (procurement has seen the supplier resubmit); final. Moves forward only, one step at a time. |
+
+**File storage:** No, unchanged.
+
 ---
 
 ## Section 6: Access and Permissions
 
-Not applicable in this build. Access model is A1: no login, no roles, no accounts. Suppliers write only; no screen shows a stored record.
+**Auth configuration:**
 
-**Planned later, not part of this build:** a dashboard showing every submission, for The Corporate's own team. It will need a login and a reading role. **The first reader is not named yet** (builder, 16 November 2026: "we discuss later"). Because no login target is named, no `profiles` table is created now; the database already carries the login-ready columns (Section 5), so the dashboard is a later migration. When the dashboard is specced, it runs as a change (Tool Architect in Iteration Mode, then the Access Architect's full run) and the version moves to v3.0.
+| Detail | Answer |
+|--------|--------|
+| Login, as built | Email and password, admin-managed. Supabase Auth settings: "Confirm email" OFF, "Enable sign-ups" OFF. The platform owner creates each user in the Supabase dashboard (auto-confirm, a starter password handed over in person). The dashboard has a **Change password screen**: a signed-in user changes their own password there at first login (not enforced; asked), and can change it again at any time; nobody changes another person's password in the tool. A forgotten password is reset by the platform owner: one Claude Code admin command, or delete and re-create the login in the dashboard with a new starter password (the profile re-links by email). The Supabase dashboard cannot set a password; its reset action sends an email, which this setup does not have. No email is sent, so no email service, no domain and no IT ticket. Right for testing and for these two people. |
+| Login, upgrade path | **No sending domain** for The Corporate today: the tool stays on email and password; invites and resets move to a link Supabase generates (one Claude Code admin command) that the platform owner sends from their own mailbox, and the user sets their own password on the first visit. Supabase's own email service is for testing only (it delivers only to members of the Supabase organization, at a low rate). Magic link with self-service reset the day The Corporate has a sending domain; OAuth or company single sign-on if The Corporate's IT takes the tool over. **Delivered in the handover package, not built in v3.0.** The rules do not change when the door changes: authorization keys on the profile (identity and role), never on the login method. The redirect-URL allowlist (Section 4) is set now so the generated links work. |
+| Named first holders | ESG lead: Zyad Hatquai, z.hatquai@sustainos.io. Procurement lead: Zyad Hatquai, z.hatquai@gmail.com. The Access Architect seeds their profiles by email before the logins exist. |
+| Signup model | Invite-only by construction: sign-ups off, the platform owner creates users. Every rule checks an active profile, so a login without one reaches nothing. |
+| Session | The signed-in session is kept by the Supabase library in the browser's local storage on the dashboard pages only (no cookie). Log out clears it. The supplier page keeps nothing in the browser. |
+| When it is built | Together with the row rules, the Change password screen and the screens' actions, in one build, after the Access Architect's full run (user-stories.md and access-matrix.md from the real tables). |
 
-The row-level access rules for this build live in `access-matrix.md`, produced by the Access Architect's short run (write-only rules: the browser has no access to any table, and since v2.1 no storage bucket exists; only the submit function, holding the secret key, writes). This section does not duplicate the grid.
+> **Privacy note:** User accounts store an email address and a name; they are personal data, listed in Section 7 as data the tool holds. For these internal users this falls under The Corporate's existing privacy framework for its staff rather than a consent flow, and the deletion procedure includes the login.
+
+**Roles and access: where the rules live**
+
+| Role | What they broadly see and do |
+|------|------------------------------|
+| Anyone (no login) | The supplier page as in v2.1: submits through `submit`; reads nothing, changes nothing, sees no dashboard data. Opening a dashboard page without a login shows the log-in screen only. |
+| ESG lead | Reads every `received` submission with its answers, the settings, every decision and every action. Records one decision per submission; an ask creates its action in the same step. Never moves an action's status, never edits a submission, never deletes. |
+| Procurement lead | Reads the actions, each with the supplier's company name, contact name and contact email and the decision's reason; reads the coverage counts (submitted, by route, awaiting a decision) but never a submission's answers, title, country, declaration or EcoVadis link. Moves an action forward (Open to Sent to supplier to Resubmitted). Records no decision, deletes nothing. |
+| Platform owner | Not a role in the app. Creates and removes logins and profiles, resets passwords, edits the settings row, carries out deletion requests and corrects data in the Supabase dashboard or with a Claude Code admin command. |
+
+> The row-level access rules live in `access-matrix.md`, produced by the Access Architect (the short run for v2.1; the full run for v3.0, against the real tables). Claude Code builds every line of its policy plan with the mechanism that line names (a policy, a trigger, a narrow function, or the screen), and the login together with them; the Governor lifts its hard rules into CLAUDE.md and reads every rule from the matrix. This section does not duplicate the grid.
 
 ---
 
@@ -244,7 +341,9 @@ The row-level access rules for this build live in `access-matrix.md`, produced b
 - Authorised signatory name (declaration)
 - Any personal data a supplier types into a free-text answer or evidence note, or that is inside a workbook they upload (the S1 contact details; suppliers are asked to enter business information only). The workbook is read in memory to fill in the answers and is not kept; only the answers the supplier confirms are stored.
 
-Company name and country are business data, not personal data. The tool holds no login identities (no login exists).
+Company name and country are business data, not personal data.
+
+**Personal data the tool holds (v3.0, the login):** the login email and display name of each dashboard user (two today), and who made each decision and moved each action. Covered by The Corporate's existing privacy notice for its staff; no notice of its own and no consent flow. The ESG lead's decision reasons are free text about a supplier and may name a supplier contact; they are treated as part of that supplier's data. Procurement sees the supplier contact's name and email for the suppliers with an action, to carry the action back.
 
 **Lawful basis:** Contract or legitimate interest: suppliers submit what The Corporate's supplier programme requires. Derived by the Tool Architect from the tool type and confirmed by the builder as a starting point. The Corporate's privacy contact signs it off (Section 15). Consent is the wrong basis here because a supplier cannot freely refuse a programme requirement.
 
@@ -255,15 +354,14 @@ Company name and country are business data, not personal data. The tool holds no
 
 **Retention:** Until deleted on request (builder decision, 16 November 2026). There is no fixed period. This is the weakest form of retention wording; the privacy contact may require a fixed period (Section 15).
 
-**Deletion mechanism:** A supplier writes to inbox@thecorporate.com. The Corporate's programme team passes the request to the platform owner, who deletes every submission from that company and contact email (the `received` row, every `superseded` row and their answer rows; no file is stored) in the Supabase dashboard or with a Claude Code admin command, and confirms to the requester. "Deletion" in this tool means the rows are removed, not anonymised.
+**Deletion mechanism:** A supplier writes to inbox@thecorporate.com. The Corporate's programme team passes the request to the platform owner, who deletes every submission from that company and contact email (the `received` row, every `superseded` row, their answer rows, and (v3.0) their review decisions and procurement actions; no file is stored) in the Supabase dashboard or with a Claude Code admin command, and confirms to the requester. "Deletion" in this tool means the rows are removed, not anonymised. A dashboard user who leaves: the platform owner deletes their login and sets their profile inactive; decisions and actions keep the profile reference so the history stays readable (the name stays until the person asks for it to be removed, then the profile's name and email are replaced with "former user").
 
 **Standing line for the page footer:** Replaced (Section 8, Footer). The v1.0 line "This page does not collect or store any information about you" is no longer true and must not appear.
 
 ---
-
 ## Section 8: Screen and UI Structure
 
-One page, one URL, five stacked blocks plus header and footer, and one static About page. English only. Anchor links in the header jump to each numbered section. All copy follows the voice rules in Section 10. Sections 01 and 02 are unchanged from v1.0 and carry over word for word.
+The supplier page: one page, one URL, five stacked blocks plus header and footer, and one static About page. The dashboard (v3.0): four screens under `/dashboard/`, behind the login, described after the supplier views. English only. Anchor links in the header jump to each numbered section. All copy follows the voice rules in Section 10. Sections 01 and 02 are unchanged from v1.0 and carry over word for word.
 
 ### Header and hero
 
@@ -385,10 +483,53 @@ One page, one URL, five stacked blocks plus header and footer, and one static Ab
 - **User actions (whole section):** choose Yes or No (switchable at any time), fill the short entry, go to EcoVadis, download the workbook, choose a way to submit, fill the form or upload the file, review, edit, confirm.
 - **What happens next:** the supplier leaves for EcoVadis (A, after the short entry is saved), or finishes on the Confirmation screen (B). The page stores nothing in the browser; a reload returns to the neutral state and clears anything typed.
 
+### The dashboard (v3.0, behind the login)
+
+All four screens share a header: the logo, the screen name, the signed-in person's name and role, "Change password" and "Log out". The header carries an access label as in the designs: on the ESG lead screen "ESG lead only. Contains supplier answers."; on the procurement screen "ESG lead and procurement lead. No supplier answers." Every screen has the footer line "Data you submit on this page is stored by The Corporate. This page uses no cookies and no tracking." and the link to About this tool. Dates as DD Month YYYY. No "Design only" labels and no disabled demonstration buttons: the buttons work.
+
+**Log in (`/dashboard/`)**
+- **Purpose:** let the two named people in.
+- **What is visible:** heading "Supplier review", email and password fields, "Log in" button, one line: "Accounts are created by The Corporate's platform owner. Forgot your password? Ask the platform owner." No sign-up link, no reset link.
+- **User actions:** log in.
+- **What happens next:** the ESG lead goes to the review screen; the procurement lead goes to the actions screen. A wrong email or password shows "Email or password is not right." A login with no active profile shows "This account has no access to the dashboard." and is signed out. Anyone opening a dashboard address without a login lands here.
+
+**Change password (`/dashboard/password.html`)**
+- **Purpose:** a signed-in person sets their own password.
+- **What is visible:** new password and repeat password (at least 12 characters), "Change password" button.
+- **User actions:** change their own password.
+- **What happens next:** "Password changed." and a link back to their screen. Mismatch: "The two passwords do not match." Too short: "Use at least 12 characters."
+
+**ESG lead review (`/dashboard/review.html`), layout after `reference/dashboard/esg-lead-dashboard.html`**
+- **Purpose:** see coverage, see which questionnaire suppliers need attention first, read each supplier's answers and decide.
+- **What is visible:**
+  - Eyebrow: "[wave name] supplier review, data as of [DD Month YYYY, the latest received submission]".
+  - H1 headline as in the design: "[n] suppliers need action now, [p] for PFAS." with a lede in plain numbers (how many Act now, how many Review, how many of the invited have submitted). Counts only "to decide" suppliers.
+  - **Queue** ("[n] suppliers to decide"): every `received` questionnaire submission (route `form` or `upload`) with no decision, ordered Act now, Review, Develop, Keep, then most exposure points first, then fewest management points, then company name. Each row: number, company, quadrant label, the three exposure squares (Yes, No, Not answered) and the five management squares, received date. No 10-row limit. Empty queue: "Every questionnaire supplier has a decision."
+  - **Coverage** panel: "[submitted] of [invited] invited" and "[target minus submitted] short of the target of [target]" (or "Target of [target] reached" when met), with the bar in the design: questionnaire, EcoVadis, pending (invited minus submitted, never below 0). Submitted counts `received` submissions, one per company key.
+  - **Flags** panel: for S3-2 PFAS, S4-2 water stress and S6-1 protected area, the number of questionnaire suppliers answering Yes, split "In Act now" and "Other quadrants". Base line: "Base: [n] questionnaire suppliers."
+  - **Matrix** panel: the design's chart, management points (0 to 5) across, exposure flags (0 to 3) up, one numbered square per questionnaire supplier, the four quadrants named. A text line under it: "Worked out on screen from the answers. Not stored and not a score." Opening a queue row rings its square.
+  - **EcoVadis** list: every `received` EcoVadis submission: company, contact, received date, the scorecard link (opens in a new tab with `rel="noopener noreferrer"`, or "No link given"), and its decision or "To decide". Each row opens the same detail and decision panel (without answers).
+  - **Decided** list: every `received` submission with a decision: company, route, decision, date, and for an ask the action's status (Open, Sent to supplier, Resubmitted).
+- **Supplier detail (opens in place from a queue, EcoVadis or decided row):** company, country, contact name, title and email, route, received date, reference; for questionnaire suppliers the scored answers as in the design and "All 30 answers" with the question text (from `site/js/questions.js`), the response and the evidence note. Then the decision panel: three buttons, **Accept**, **Ask clarification**, **Ask for change**, and a "Reason" text area (up to 2,000 characters) that is required for the two asks: "Write what the supplier should clarify or change." A decided submission shows its decision, reason, who decided and when, and no buttons.
+- **User actions:** open a supplier, read, record one decision, follow an EcoVadis link, close the detail.
+- **What happens next:** on saving, the decision shows "Decision saved on [date]." and the supplier leaves the queue; for an ask, "Passed to procurement." On a failure: "We could not save your decision. Nothing was recorded. Please try again." with the reason kept on screen.
+
+**Procurement actions (`/dashboard/actions.html`), layout after `reference/dashboard/procurement-actions.html`**
+- **Purpose:** see what the ESG lead passed on and track each action to the supplier's resubmission.
+- **What is visible:**
+  - Eyebrow: "[wave name] supplier engagement".
+  - H1: "[n] actions open." or "No actions passed to procurement yet." with a lede: "[a] suppliers are with the ESG lead for a decision."
+  - A strip of three figures: actions open; awaiting ESG lead decision; "[submitted] of [invited]" suppliers submitted, target [target].
+  - The actions table, newest first: supplier (company name), action ("Ask clarification" or "Ask for change"), reason, supplier contact (name and email as text, no mailto link), passed on (date), status (Open, Sent to supplier, Resubmitted). Each open row has "Mark as sent to supplier"; each sent row has "Mark as resubmitted"; a resubmitted row has no button. A filter for status (All, Open, Sent to supplier, Resubmitted).
+  - Empty table: "No actions yet. Rows appear when the ESG lead chooses Ask clarification or Ask for change."
+  - The rule line from the design: "One row per action. The ESG lead writes the reason in plain words. Supplier answers never appear on this screen."
+- **User actions:** move an action one step forward; filter.
+- **What happens next:** the row's status and date change at once. A failure: "We could not update this action. Nothing was changed. Please try again."
+
 ### About this tool (new page, `/about.html`, linked from the footer of every screen)
 
 - **Purpose:** Tell suppliers what the tool is, who runs it and what happens to their data. Operational transparency; not the data notice (which stays on the forms, Section 7).
-- **What is visible:** what the page is for and that The Corporate's Group Procurement and EHS and Sustainability run it, with the contact inbox@thecorporate.com; what it stores and about whom (contact name, title, email, signatory name and the answers; an uploaded workbook is read to fill in the answers and is not kept; Section 5 in plain words); where the data is kept and processed (Supabase, EU region, and Netlify; no other provider); how long it is kept and how to ask for correction or deletion (Section 7); that there is no login and no supplier account; that the page uses no cookies and no tracking; version 2.1 and last updated 20 November 2026 (set to the merge date when built).
+- **What is visible:** what the page is for and that The Corporate's Group Procurement and EHS and Sustainability run it, with the contact inbox@thecorporate.com; what it stores and about whom (contact name, title, email, signatory name and the answers; an uploaded workbook is read to fill in the answers and is not kept; Section 5 in plain words); where the data is kept and processed (Supabase, EU region, and Netlify; no other provider); how long it is kept and how to ask for correction or deletion (Section 7); that suppliers have no login and no account; (v3.0) that The Corporate's ESG lead and procurement lead review submissions on a dashboard behind an email and password login, and that procurement sees the company and contact for any follow-up but never the answers; that the page uses no cookies and no tracking; version 3.0 and last updated 07 December 2026 (set to the merge date when built).
 - **User actions:** read; follow the contact link; return to the page.
 - **What happens next:** nothing; it is a page. Built last, before deploy.
 
@@ -404,13 +545,13 @@ One page, one URL, five stacked blocks plus header and footer, and one static Ab
 - Visible keyboard focus on every control, including the file chooser, the dropdowns and the tick box.
 - Opening a path or moving to Review and Confirmation moves focus to that panel's heading. Validation messages are announced to screen readers and tied to their fields.
 - The page honours `prefers-reduced-motion`.
-- The only network calls are the two page functions (`/.netlify/functions/parse-workbook` and `/.netlify/functions/submit`), the Google Fonts stylesheet, the workbook download and the outbound EcoVadis link. The browser never calls Supabase.
+- The only network calls of the supplier page are the two page functions (`/.netlify/functions/parse-workbook` and `/.netlify/functions/submit`), the Google Fonts stylesheet, the workbook download and the outbound EcoVadis link. The supplier page never calls Supabase. The dashboard pages call `/.netlify/functions/dashboard-config`, the Supabase project address (Auth and the tables, as the signed-in user), the Google Fonts stylesheet and the outbound EcoVadis links in the ESG lead's EcoVadis list; nothing else.
+- The dashboard pages follow the same rules: 360px wide without horizontal scroll (tables scroll inside their own box), keyboard reachable, focus visible, buttons at least 44px tall, AA contrast, charts with a text alternative.
 
 ---
-
 ## Section 9: Logic and Calculations
 
-No calculation or scoring. The rules:
+No stored calculation or scoring. The supplier-side rules first, then the dashboard rules (v3.0):
 
 **Question panel rule:** Yes shows the A Path and hides the B Path. No shows the B Path and hides the A Path. Switching replaces the visible path. Before any choice, neither path is visible. The choice is held in memory for the visit only and is not stored anywhere. A reload returns to the neutral state.
 
@@ -433,6 +574,25 @@ No calculation or scoring. The rules:
 
 **Edge cases:** the supplier closes the tab before confirming: nothing was saved. The server is unreachable: the error message with Try again, answers kept on screen. A request to `submit` that carries a file: refused, nothing saved. Two quick presses of Confirm: the button is disabled while saving; the supersede rule keeps one `received` row regardless. A file with extra sheets: only the named sheet is read. A supplier submits the A Path and later the B Path with the same company and email: the later one supersedes the earlier one.
 
+**Dashboard rules (v3.0)**
+
+**Matrix: a sorting aid, worked out on screen, never stored.** For each `received` questionnaire submission (route `form` or `upload`), each time the review screen loads:
+- Exposure points (0 to 3): one per answer "Yes" on S3-2 (PFAS), S4-2 (high-water-stress region) and S6-1 (sites in or near a protected area). Exposed means 1 or more.
+- Management points (0 to 5): one per answer "Yes" on S2-4 (Science-Based Target), S7-1 (human and labour rights policy), S7-2 (human rights due diligence) and S7-4 (conflict minerals policy), plus one if S2-3 (Scope 3) holds a number. Managed means 3 or more.
+- Quadrant: exposed and not managed is **Act now**; exposed and managed is **Review**; not exposed and not managed is **Develop**; not exposed and managed is **Keep**.
+- An empty answer is "Not answered" and earns no point. The thresholds are a choice for Wave 1, written in one place in the dashboard's code.
+- The quadrant only orders the queue and draws the matrix. It is never saved, never shown to procurement, and never decides anything; the ESG lead's decision is the only judgement on record. EcoVadis suppliers are listed, not scored. (A stored score is a later change, once the scoring is validated: Section 12.)
+
+**Coverage:** submitted = the number of `received` submissions (one per company key, all routes); questionnaire = routes `form` and `upload`; EcoVadis = route `ecovadis`; pending = invited minus submitted, not below 0; short of target = target minus submitted, shown as "Target reached" when 0 or less. Invited and target come from `programme_settings`.
+
+**Decision rule:** the ESG lead records exactly one decision per `received` submission: Accept, Ask clarification or Ask for change. The two asks need a reason (1 to 2,000 characters). An ask creates one procurement action (`clarification` or `change`, status `open`) in the same step as the decision; if either fails, neither is saved. A decision on a superseded submission, a second decision on the same submission, or a decision by anyone but an active ESG lead is refused. Decisions are never edited or deleted in the tool.
+
+**Action rule:** the procurement lead moves an action one step forward: `open` to `sent_to_supplier` (sets sent_at), `sent_to_supplier` to `resubmitted` (sets resubmitted_at). No step back, no skip, no other change. "Resubmitted" is procurement's record that the supplier sent a new submission; the new submission itself arrives through `submit`, supersedes the old one and appears in the ESG lead's queue as "To decide".
+
+**Supersede and the dashboard:** when a supplier resubmits, the old submission becomes `superseded` as before and keeps its decision and action; the dashboard shows only `received` submissions, so the old decision moves out of view with it, and the action keeps showing on the procurement screen until marked Resubmitted.
+
+**Edge cases:** no submissions yet: every count shows 0 and the queue says so. Invited set to 0: coverage shows "0 of 0 invited" and no bar. Two decisions pressed at once: the database allows one; the second is refused and the screen reloads the decided state. A login whose profile is set inactive mid-session: the next read or write is refused and the screen shows "This account has no access to the dashboard."
+
 ---
 
 ## Section 10: Brand and Visual Direction
@@ -452,15 +612,17 @@ No calculation or scoring. The rules:
 
 **Reference or inspiration:** the look of the Charter and Strategy PDFs: numbered section labels (01 to 04), tracked uppercase eyebrow labels, hairline tables, large figure numerals.
 
+**The dashboard (v3.0)** follows the same system and the two designs in `reference/dashboard/` for layout: hairline tables, large Playfair figures, the Ink and Stone squares of the queue and the matrix. Acid Lime at most twice per dashboard page and only against Ink: on the review screen the quadrant label (lime text on Ink) and one more use on Ink; the design's lime underline under the headline sits on a light background, so it becomes an Ink underline. The procurement screen uses no lime. No red, no green, no status colours: statuses are words. Dashboard background White as in the designs, or Chalk; muted text the darkened Stone (#5F5A4D or #6f6a5b) for contrast.
+
 ---
 
 ## Section 11: API and Credentials
 
 | Service | What it does in this tool | Key required | Where key is stored |
 |---------|--------------------------|-------------|-------------------|
-| Supabase | Database (two tables). No file storage since v2.1. Used only by the `submit` function (`parse-workbook` does not connect to Supabase). | **Secret key** (`sb_secret_...`; server-side only, bypasses RLS, never in browser code) and the project address. A publishable key is also written by the extension but this tool's code does not use it, because the browser never talks to Supabase. | Netlify environment variables, written by the Supabase extension; value checked once (starts with `sb_`) |
+| Supabase | Database (six tables) and Auth (email and password, two users). No file storage since v2.1. The `submit` function writes supplier submissions with the secret key (`parse-workbook` does not connect to Supabase). The dashboard pages log in and read and write as the signed-in user with the publishable key, so every rule in `access-matrix.md` applies to them. | **Secret key** (`sb_secret_...`; server-side only, bypasses RLS, never in browser code) for `submit`; **publishable key** (`sb_publishable_...`; public, protected by RLS) for the dashboard, handed to the dashboard pages by `dashboard-config`; the project address. | Netlify environment variables, written by the Supabase extension; value checked once (starts with `sb_`) |
 | Public-tool protections (A1) | Every public write goes through the submit function; it refuses an oversized body and any file, validates every field including the number rule, applies the supersede rule; no anon policy or grant. No rate limit. No bot check. | None (uses the Supabase secret key above) | Not applicable |
-| Netlify | Hosting, the two functions, the Deploy Previews | None in code | Netlify dashboard |
+| Netlify | Hosting, the three functions, the Deploy Previews | None in code | Netlify dashboard |
 | Google Fonts | Stylesheet link | None | Not applicable |
 | EcoVadis | Outbound link only | None | Not applicable |
 
@@ -470,8 +632,8 @@ No calculation or scoring. The rules:
 
 | Variable name (exact) | Read by | Set where | Public or secret |
 |-----------------------|---------|-----------|------------------|
-| `VITE_SUPABASE_URL` | the Netlify Functions, as the project address (the page itself does not use it) | Netlify env, written by the Supabase extension | public |
-| `VITE_SUPABASE_ANON_KEY` | nothing in this tool | Netlify env, written by the Supabase extension | public; its value is the publishable key; the variable keeps its historical name and is not used |
+| `VITE_SUPABASE_URL` | the Netlify Functions, as the project address; `dashboard-config` returns it to the dashboard pages (the supplier page does not use it) | Netlify env, written by the Supabase extension | public |
+| `VITE_SUPABASE_ANON_KEY` | `dashboard-config` only, which returns it to the dashboard pages | Netlify env, written by the Supabase extension | public; its value is the publishable key (`sb_publishable_...`); the variable keeps its historical name |
 | `SUPABASE_SERVICE_ROLE_KEY` | Netlify Functions only | Netlify env, written by the Supabase extension | **secret**; its value is the secret key (`sb_secret_...`); never in client code, never in a file |
 | `SUPABASE_DATABASE_URL` | nothing, unless a function needs a direct connection | Netlify env, written by the Supabase extension | secret |
 
@@ -483,24 +645,28 @@ No calculation or scoring. The rules:
 |-----------|--------|----------------|
 | Supabase URL, publishable key, secret key | Written into Netlify by the Supabase extension once the project exists and the site is connected. Not available before the build session. | Netlify, site, Connect (Supabase extension) |
 
-> **Security rule, no exceptions:** no API key, token, password or credential may appear in any HTML file, any JavaScript file served to the browser, or any file committed to GitHub. The secret key lives only in the Netlify environment and is read only inside the two functions.
+> **Security rule, no exceptions:** no API key, token, password or credential may appear in any HTML file, any JavaScript file served to the browser, or any file committed to GitHub. The secret key lives only in the Netlify environment and is read only inside `parse-workbook` and `submit` (in practice `submit` alone); `dashboard-config` reads only the two public values. The publishable key reaches the dashboard at run time from `dashboard-config`, never from a committed file. Starter passwords are handed over in person and never written into a file, a commit or a chat.
 
 ---
-
 ## Section 12: Out of Scope, Phase 2
 
 Claude Code builds nothing listed here.
 
 | Deferred feature | Reason it is deferred |
 |-----------------|----------------------|
-| **Dashboard showing every submission** | Builder, 16 November 2026: later, not in this build. Needs a login and a reading role (change lane, v3.0). The database is built login-ready. |
-| A named dashboard reader and the login itself | Not decided ("we discuss later") |
 | Supplier login and saved progress, including saving a half-finished form to continue later | Charter lists supplier accounts as out of scope this phase |
 | Supplier editing or withdrawing a submission after confirming | A new submission replaces the old one; no edit screen |
 | Email notice to inbox@thecorporate.com for each submission, and any confirmation email to the supplier | Needs a sending domain or a company mailbox; the tool works without it |
 | Bot check (Cloudflare Turnstile) | Not built by default; known risk, see Section 15 |
 | Rate limit, queue, retry, virus scan or monitoring | Complexity filter: not in place; they are named in the handover package with what each would take |
-| Automated scoring of answers, including an automatic PFAS flag | Charter out of scope |
+| A stored supplier score or quadrant, and any automatic decision or automatic PFAS flag | The matrix is a sorting aid worked out on screen (v3.0). Builder, 07 December 2026: revisit in a later review of the tool; once the scoring system is validated it can become a stored score (a change, which also needs the Charter's "no automated scoring" cleared) |
+| Reading an EcoVadis scorecard to fill in the questionnaire (upload a scorecard, extract its answers) | Builder, 07 December 2026: a later change; for now EcoVadis suppliers get the same three decisions |
+| Procurement checks the EcoVadis links | Builder, 07 December 2026: Backlog |
+| Changing or withdrawing a review decision in the tool | One decision per submission in v3.0; the platform owner corrects a mistake in the dashboard |
+| A screen to edit the wave settings (invited, target) or to manage users | The platform owner does both in the Supabase dashboard |
+| Email to procurement when an action is created, or to a supplier about an action | No sending domain; procurement sees new actions on its screen |
+| An export button on the dashboard | The platform owner's CSV comes from `tools/export_dashboard.sql` |
+| Magic link, self-service password reset, OAuth or single sign-on | The upgrade path, in the handover package (Section 6) |
 | In-tool Scope 3 calculation | Charter out of scope |
 | Programmatic EcoVadis validation | Charter out of scope |
 | Languages other than English | Validate the core page first |
@@ -510,10 +676,9 @@ Claude Code builds nothing listed here.
 | Decimal commas in number fields (`12,5`) | Not in v2.1: refused as ambiguous; a later change if suppliers need it |
 
 ---
-
 ## Section 13: Acceptance Criteria (the checks)
 
-The Project Governor writes this section out as `docs/checks.md`. A failing check is fixed in the tool, never in the check. Rows D2, S4, S6, S7, S9, S11 and S12 of v1.0 change meaning in v2.0; all others keep their id. In v2.1, rows D9, D10, D11, D12, D13, D15, D16, S6, S13, S14 and S16 change meaning, and D19, D20 and D21 are new. Fixtures live in `fixtures/` at the repo root (never served, never in `site/`): `workbook_filled.xlsx` (a copy of the reference workbook that Claude Code fills with made-up values, 30 known answers; the reference file itself is never edited), `workbook_wrong_layout.xlsx` (rows moved), `not_a_workbook.pdf`, `workbook_oversize.xlsx` (over 4 MB), and (v2.1) `workbook_text_in_numbers.xlsx` (the filled fixture with text in S2-1 and S4-1). Check rows that save data run against the Deploy Preview's database after a clean-up of their own test rows, or against a throwaway Supabase branch if the builder chooses one.
+The Project Governor writes this section out as `docs/checks.md`. A failing check is fixed in the tool, never in the check. Rows D2, S4, S6, S7, S9, S11 and S12 of v1.0 change meaning in v2.0; all others keep their id. In v2.1, rows D9, D10, D11, D12, D13, D15, D16, S6, S13, S14 and S16 change meaning, and D19, D20 and D21 are new. In v3.0, rows D4, D7, D16, D17, S16 and R1 change meaning (a third function, the dashboard pages, the publishable key in use, the About page at 3.0, the anon rules restated against the full matrix), and D22 to D33, S17 to S22 and R2 are new. The v3.0 data checks of the dashboard run on a fixture: `fixtures/dashboard-wave.sql`, a small known set of submissions (made-up, on @example.com) loaded in a transaction or cleaned up after, with expected quadrants written next to each row. Fixtures live in `fixtures/` at the repo root (never served, never in `site/`): `workbook_filled.xlsx` (a copy of the reference workbook that Claude Code fills with made-up values, 30 known answers; the reference file itself is never edited), `workbook_wrong_layout.xlsx` (rows moved), `not_a_workbook.pdf`, `workbook_oversize.xlsx` (over 4 MB), and (v2.1) `workbook_text_in_numbers.xlsx` (the filled fixture with text in S2-1 and S4-1). Check rows that save data run against the Deploy Preview's database after a clean-up of their own test rows, or against a throwaway Supabase branch if the builder chooses one.
 
 **Data checks**
 
@@ -522,10 +687,10 @@ The Project Governor writes this section out as `docs/checks.md`. A failing chec
 | D1 | The built site's `/downloads/` file compared with `reference/The_Corporate_Supplier_Questionnaire_2026_39.xlsx` | Identical bytes (checksum match). The file opens and its sheet "Supplier Assessment 2026" has 7 sections, S1 to S7. | Claude Code, verifier |
 | D2 | Search the built HTML for `mailto:` and for "Return by email" | No "Return by email" button or link and no `mailto:` link with the subject "Supplier Sustainability Assessment". The address inbox@thecorporate.com appears only as text (footer, notice, About page). | Claude Code, verifier |
 | D3 | The "Go to EcoVadis" link in the built HTML | `href` is `https://ecovadis.com`, `target="_blank"`, `rel` contains `noopener`; it is the only link to EcoVadis | Claude Code, verifier |
-| D4 | Search the built output and the repo for `ecovadis`, `api_key`, `secret`, `token`, `eyJ`, `sb_secret`, `service_role`, and for the strings `690,000`, `RACI`, `15 business days`, `escalat` | The EcoVadis link appears. No credential string or key value appears anywhere in the repo or in `site/`. The words `SUPABASE_SERVICE_ROLE_KEY` appear only as a variable name inside `netlify/functions/` and in docs. None of the four internal-only terms appears in any page text. | Claude Code, verifier |
+| D4 | Search the built output and the repo for `ecovadis`, `api_key`, `secret`, `token`, `eyJ`, `sb_secret`, `sb_publishable`, `service_role`, `password`, and for the strings `690,000`, `RACI`, `15 business days`, `escalat` | The EcoVadis link appears. No credential string, key value or password value appears anywhere in the repo or in `site/` (the word `password` appears only as a field label or variable). The words `SUPABASE_SERVICE_ROLE_KEY` appear only as a variable name inside `netlify/functions/` and in docs. None of the four internal-only terms appears in any page text. | Claude Code, verifier |
 | D5 | Timeline text | Shows April 2027, 30 September 2027, Q4 2027 and Q1 2028, and no 2026 date | Claude Code, verifier |
 | D6 | The four figures | 71%, 500+, 2045 and 50% appear, and no other tCO2e figure appears | Claude Code, verifier |
-| D7 | `netlify.toml` and the deployed folder | `publish = "site"`, the functions directory set, no build command for the page; the site folder holds only index.html, about.html, css, js, assets and downloads, so nothing under docs/, reference/, fixtures/, .claude/ or netlify/ is served as a file | Claude Code, verifier |
+| D7 | `netlify.toml` and the deployed folder | `publish = "site"`, the functions directory set, no build command for the page; the site folder holds only index.html, about.html, css, js, assets, downloads and dashboard, so nothing under docs/, reference/, fixtures/, .claude/ or netlify/ is served as a file | Claude Code, verifier |
 | D8 | `parse-workbook` called with `fixtures/workbook_filled.xlsx` | Returns exactly the 30 known responses and evidence notes, each under its question id; the declaration is not returned. The unfilled reference workbook returns 30 empty answers and no error. | Claude Code, verifier |
 | D9 | `parse-workbook` called with `workbook_wrong_layout.xlsx`, `not_a_workbook.pdf`, `workbook_oversize.xlsx`, and an empty body | Each returns the "We could not read this file" error (or the size message). No rows are created. | Claude Code, verifier |
 | D10 | `parse-workbook` called with `workbook_filled.xlsx`; count the rows of both tables and the objects in Supabase storage before and after | The counts are identical: reading saves nothing. `parse-workbook` loads no database or storage client. | Claude Code, verifier |
@@ -534,12 +699,24 @@ The Project Governor writes this section out as `docs/checks.md`. A failing chec
 | D13 | `submit` called with a missing company name, then an invalid email, then a missing declaration tick, then an unknown question id, then a 4,001-character answer, then letters in S2-1, then a body over the size limit | Each is refused with a clear message; no rows are created | Claude Code, verifier |
 | D14 | `submit` called twice with the same company name and contact email (different answers) | Exactly one row is `received` (the newer) and the older is `superseded`; both are kept | Claude Code, verifier |
 | D15 | `submit` called with a valid A Path entry (route `ecovadis`) and then without a contact email | The first creates one `submissions` row (route `ecovadis`) with no answer rows, and the row is still there when the table is read afterwards; the second is refused | Claude Code, verifier, builder (row seen in the Supabase Table Editor after an A Path test on the Deploy Preview) |
-| D16 | With the publishable (anon) key and with no key, try to read, insert, update and delete rows in `submissions` and `submission_answers`, and to list buckets or files in storage | Every attempt is refused or finds nothing. RLS is enabled on both tables from creation, with no anon policy and no anon grant; no storage bucket exists. The Supabase security advisor reports no open table. | Claude Code, verifier |
-| D17 | Load the page and make every kind of submission in a browser session; list the network requests | Requests go only to the page's own address (the two functions, the workbook), the Google Fonts stylesheet and font files, and the EcoVadis link when followed. No request goes to a Supabase address. No cookie is set. | Claude Code, verifier |
+| D16 | With the publishable (anon) key and with no key, without signing in, try to read, insert, update and delete rows in every table (`submissions`, `submission_answers`, `profiles`, `review_decisions`, `procurement_actions`, `programme_settings`), to call every database function, and to list buckets or files in storage | Every attempt is refused or finds nothing. RLS is enabled on every table from creation, with no anon policy and no anon grant; no storage bucket exists. The Supabase security advisor reports no open table. | Claude Code, verifier |
+| D17 | Load the supplier page and make every kind of submission in a browser session; list the network requests. Then log in to the dashboard as each role and use every screen; list the requests and the browser storage | Supplier page: requests go only to the page's own address (its functions, the workbook), the Google Fonts stylesheet and font files, and the EcoVadis link when followed; no request goes to a Supabase address; nothing is stored in the browser. Dashboard: requests go only to the site's own address (pages, `dashboard-config`, the served Supabase library), the Supabase project address and Google Fonts; the only browser storage is the Supabase session in local storage, cleared on Log out. No cookie is set anywhere. | Claude Code, verifier |
 | D18 | The built page's text | The v1.0 line "This page does not collect or store any information about you" does not appear anywhere. The footer line and the data notice from Sections 7 and 8 do. | Claude Code, verifier |
 | D19 | The number rule, in `submit` and in the page's check, with these values for S2-1: `12345`, `12,345`, `12345.6`, `12,345.6`, ` 0 `; then `12a`, `approx. 1200`, `1200 t`, `-5`, `12,5`, `1,23,456`; and S5-2 with `100` and `101` | The first five are accepted and stored as `12345`, `12345`, `12345.6`, `12345.6`, `0`; each of the next six is refused with the number message and nothing is saved; S5-2 `100` is accepted and `101` refused. The page and `submit` agree on every value. | Claude Code, verifier |
 | D20 | `parse-workbook` called with `workbook_text_in_numbers.xlsx` (text in S2-1 and S4-1) | It returns 30 answers and no error; S2-1 and S4-1 come back as the text in their cells | Claude Code, verifier |
 | D21 | Search `netlify/` for any storage call (`storage`, `.upload(`, `submission-files`), and list the storage buckets in the Supabase project | No storage call exists in either function; the project has no bucket named `submission-files` and no object; `submissions.file_path` is empty on every row and a database check refuses a non-empty value | Claude Code, verifier |
+| D22 | `fixtures/dashboard-wave.sql`: a known set of `received` questionnaire submissions with exposure and management answers chosen to land in each quadrant, including blanks, a non-number in S2-3 and one superseded row | The review screen's quadrant for each supplier matches the expected one written in the fixture; the queue order matches the expected order; the superseded row does not appear; blanks show "Not answered" and earn no point | Claude Code, verifier |
+| D23 | The fixture plus `programme_settings` at 50 invited, target 43; then 0 invited; then target met | Coverage shows submitted (received rows, all routes), questionnaire, EcoVadis and pending (invited minus submitted) correctly; "short of the target" counts correctly, shows "Target reached" when met, and 0 invited shows no bar and no error | Claude Code, verifier |
+| D24 | The flags panel on the fixture | The Yes counts for S3-2, S4-2 and S6-1, split In Act now and Other quadrants, match the fixture; the base equals the number of received questionnaire submissions | Claude Code, verifier |
+| D25 | Signed in as the ESG lead: record Accept (no reason), Ask clarification with a reason, Ask for change with a reason, on three received submissions | Three `review_decisions` rows with the ESG lead's profile as created_by; exactly two `procurement_actions` rows, status `open`, linked to the two asks; the three leave the queue and appear in Decided | Claude Code, verifier |
+| D26 | Signed in as the ESG lead: an ask with an empty reason; a reason of 2,001 characters; a second decision on a decided submission; a decision on a superseded submission | Each is refused with its message; no decision and no action row is created | Claude Code, verifier |
+| D27 | An ask whose action cannot be written (forced failure in a test transaction) | Neither the decision nor the action is saved | Claude Code |
+| D28 | Signed in as the procurement lead: move an open action to Sent to supplier, then to Resubmitted; then try to move a resubmitted action again, move an open action straight to Resubmitted, and move one back | The two forward moves succeed and set sent_at and resubmitted_at with the procurement profile as updated_by; the three others are refused and change nothing | Claude Code, verifier |
+| D29 | Signed in as the procurement lead, read every table and column the API exposes | Only the actions, each supplier's company name, contact name and contact email for suppliers with an action, the decision reasons and the counts are readable; `submission_answers`, the other submission columns (country, title, declaration, EcoVadis link) and other suppliers' rows return nothing | Claude Code, verifier |
+| D30 | A supplier resubmits through `submit` (same key) after an action was passed on | The old submission is `superseded` and keeps its decision and action; the new one is `received` and appears in the ESG lead's queue as "To decide"; the action still shows on the procurement screen with its status | Claude Code, verifier |
+| D31 | A login created in Auth whose email matches no profile; then a profile set inactive | The unmatched login reads and writes nothing in any table and sees "This account has no access to the dashboard."; the inactive one the same from its next request | Claude Code, verifier |
+| D32 | The Supabase Auth settings and the profiles | Confirm email off, sign-ups off; exactly two profiles (z.hatquai@sustainos.io as `esg_lead`, z.hatquai@gmail.com as `procurement_lead`), each linked to its login once it exists; sign-up through the API is refused | Claude Code, verifier |
+| D33 | Search `site/` for the dashboard's quadrant logic and the database for any score column | The thresholds and question ids live in one place in the dashboard code; no table has a score, quadrant or flag column, and nothing calculated is written | Claude Code, verifier |
 
 **Screen checks**
 
@@ -560,41 +737,50 @@ The Project Governor writes this section out as `docs/checks.md`. A failing chec
 | S13 | Form | All 30 questions appear in S1 to S7 order with ESRS references, the workbook's own dropdown options, required marks on company, country, contact name and email, and S1-3 prefilled and fixed; the seven number questions show their unit (tCO2e, kg, m3, tonnes, %), open a number keypad on a phone, and refuse letters with the number message; the notes of S2-1, S2-3, S4-1 and S5-1 are labelled with what they ask for; submitting with a required field empty shows an inline message and moves focus to it; "Review your answers" opens the review screen without saving | builder, verifier |
 | S14 | Upload and review | The upload panel says the file is not kept; choosing the filled workbook shows the review screen with the answers filled in, editable, and company name and contact email as separate fields to confirm; choosing a workbook with text in a number cell shows the review screen (not an error) with that field marked; choosing a wrong file shows the error message and nothing else happens; the declaration must be completed on screen; "Confirm and submit" stays disabled until the required fields, the tick and every number field are valid | builder, verifier |
 | S15 | Confirmation and failure | After confirming, "Submission received" shows the date, the company name and a reference; with the save function turned off, the error "We could not save your submission. Nothing was recorded. Please try again." shows with Try again, the answers are still on screen, and on the A Path the EcoVadis link is still offered | builder, verifier |
-| S16 | About this tool | Reached from the footer; shows who runs it and the contact, what is stored and about whom (and that an uploaded workbook is not kept), where it is processed, how long it is kept, how to ask for deletion, no login, no cookies, and version 2.1 | builder |
+| S16 | About this tool | Reached from the footer; shows who runs it and the contact, what is stored and about whom (and that an uploaded workbook is not kept), where it is processed, how long it is kept, how to ask for deletion, no supplier login, no cookies, the dashboard line, and version 3.0 | builder |
+
+| S17 | Log in | `/dashboard/` without a login shows only the log-in screen; there is no sign-up or reset link; a wrong password shows "Email or password is not right."; the ESG lead lands on the review screen and the procurement lead on the actions screen; Log out returns to the log-in screen and the back button shows no data | builder (as both named people), verifier |
+| S18 | Change password | Each named person changes their own starter password and logs in with the new one; a mismatch and a short password show their messages | builder |
+| S19 | ESG lead review | Compared with `reference/dashboard/esg-lead-dashboard.html`: headline, queue, coverage, flags, matrix (with "Not stored and not a score."), EcoVadis list and decided list show live data; opening a row shows the supplier's answers with question text; Ask clarification without a reason is blocked; after a decision the supplier leaves the queue and shows in Decided | builder (as the ESG lead), verifier |
+| S20 | Procurement actions | Compared with `reference/dashboard/procurement-actions.html`: the strip, the table with supplier, action, reason, contact, passed on and status; "Mark as sent to supplier" and "Mark as resubmitted" work one step at a time; no answer, country, declaration or EcoVadis link appears anywhere on the screen | builder (as the procurement lead), verifier |
+| S21 | Dashboard brand and layout | Lime at most twice on the review screen and only on Ink, none on the actions screen; no red or green; square corners, hairlines, Playfair and DM Sans; no "Design only" label or disabled demonstration button | builder, verifier |
+| S22 | Dashboard on a phone and by keyboard | At 360px no page scrolls sideways (tables scroll in their own box); every control, the decision buttons and the reason box included, is reachable by Tab with a visible focus ring and works with Enter and Space | builder, verifier |
 
 **Refusal checks**
 
 | # | Reference | Performed by |
 |---|-----------|--------------|
-| R1 | Every `no` cell in `docs/access-matrix.md` (written by the Access Architect's short run): the browser, with no key or the publishable key, can read, create, change or delete nothing in either table, and finds no bucket. This is checked through the API (D16 is its data form) and from the supplier's side: after confirming, a supplier cannot see, fetch or list their own submission. | Claude Code (through the API), builder (from the Deploy Preview) |
+| R1 | Every `no` cell of the anonymous column in `docs/access-matrix.md`: the browser, with no key or the publishable key and no login, can read, create, change or delete nothing in any table, call no database function, and finds no bucket. Checked through the API (D16 is its data form) and from the supplier's side: after confirming, a supplier cannot see, fetch or list their own submission, and the dashboard shows nothing without a login. | Claude Code (through the API), builder (from the Deploy Preview) |
+| R2 | Every `no` cell and one `own` boundary per role in `docs/access-matrix.md` (the Access Architect's full run), run as the ESG lead, as the procurement lead, as a login with no profile and logged out, in two halves: Claude Code through the API (half A; D25 to D31 are their data form), then the named people on the Deploy Preview screens (half B) | Claude Code (half A), builder as each named person (half B) |
 
 ---
-
 ## Section 14: Build Path
 
-**This tool's tier:** Tier 2
+**This tool's tier:** Tier 3
 
 ### Pre-build steps (all in Claude Code, in this repo, in this session)
 
-- [x] GitHub repo reused (`ZHatquai/supplier-portal-cohort-3`), open in Claude Code, on the branch of pull request 4
-- [x] The change, in the builder's own words, saved as `intent-2026-11-20.md`
-- [x] Tool Architect, Iteration Mode: delta interview complete, this spec (v2.1) written and confirmed by the builder
-- [ ] Access Architect, short run: `access-matrix.md` and `user-stories.md` revised against v2.1 (no bucket, no file; the write-only rules unchanged)
-- [ ] Project Governor, Iteration Mode: CLAUDE.md, PROGRESS.md and `docs/checks.md` updated from this spec and the matrix; the rules v2.1 overrides (Section 1) are rewritten, not appended
+- [x] GitHub repo reused (`ZHatquai/supplier-portal-cohort-3`), open in Claude Code, on the session's branch
+- [x] The change, in the builder's own words, saved as `docs/intent-2026-12-07.md`; the two dashboard designs in `reference/dashboard/` (never served)
+- [x] Tool Architect, Iteration Mode: delta interview complete, this spec (v3.0) written and confirmed by the builder
+- [x] Stage 2, the screens on fixture data: the two Week 4 designs are the fixture-data MVP (layout and shape proven; no database read, no actions)
+- [ ] Access Architect, full run: `docs/user-stories.md` and `docs/access-matrix.md` for anonymous, ESG lead, procurement lead and the platform owner, against the real tables and the v3.0 tables in Section 5, with the policy plan and its mechanisms
+- [ ] Project Governor, Iteration Mode: CLAUDE.md and `docs/checks.md` (and PROGRESS.md) for v3.0, keeping every existing Hard Rule and Supabase rule word for word unless the change needs it, and naming the ones that change; "procurement checks the EcoVadis links" added to the Backlog
 - [x] Brand skill (`the-corporate-brand`) already in the repo
 - [x] Supabase project exists and is connected to the Netlify site (keys start with `sb_`)
+- [ ] The builder approves the build plan; no code and no database change before that
 
-### Tier 2: build session (v2.1, same session)
+### Tier 3, Stage 3: the door, the rooms and the actions, together (one build)
 
-- [ ] Claude Code states the lane (change, v2.1 governed), proposes the plan, the builder approves, the plan goes into PROGRESS.md
-- [ ] Claude Code deletes the builder's test rows (SustainOS test 1, Test B) and their answer rows; they are test data, so no export is needed
-- [ ] The builder deletes the three test files and then the bucket `submission-files` on the Supabase Storage page (Supabase refuses SQL deletes of stored files)
-- [ ] Claude Code applies one named migration, saved in `supabase/migrations/`: `file_path` always empty (a check constraint), `create_submission` no longer writes `file_path`; nothing dropped or renamed. `docs/supabase-setup.md` updated in the same save point
-- [ ] Claude Code changes `submit` (no file, no storage call, 300 KB limit, the number rule) and the page (A Path text and confirmation, number fields with units and note labels, upload review marking, upload note, About page), and adds the fixture `workbook_text_in_numbers.xlsx`
-- [ ] Claude Code runs the data and screen checks it can, pastes the results into PROGRESS.md, runs the verifier
-- [ ] Claude Code pushes the branch (confirmed on GitHub); pull request 4 carries it; Netlify rebuilds the Deploy Preview; the builder says *checks* and does the builder rows on the preview
-- [ ] Claude Code runs the reviewer on the branch; blockers fixed; the builder merges on GitHub and deletes the branch; main deploys
-- [ ] Before the first supplier wave: the builder switches Supabase from Free to Pro, and decides on the bot check (Section 15)
+- [ ] Claude Code states the lane (change, v3.0 governed), proposes the plan, the builder approves, the plan goes into PROGRESS.md
+- [ ] The live tables hold only the mock seed (no real supplier rows), so no export is needed; if real rows exist by then, Claude Code exports them first
+- [ ] Claude Code applies named migrations, each saved in `supabase/migrations/`: `profiles` (seeded with the two named people) and the trigger that links a new login to its profile by email; `review_decisions`, `procurement_actions`, `programme_settings` (seeded: Wave 1, 50, 43); RLS on every new table from creation; every line of the access matrix's policy plan with the mechanism it names (policies, the narrow functions for recording a decision with its action and for moving an action, each under the function contract in CLAUDE.md); nothing dropped or renamed. `docs/supabase-setup.md` updated in the same save point, Auth section included
+- [ ] The builder sets Auth in the Supabase dashboard (confirm email off, sign-ups off), adds the two redirect URLs, creates the two users with starter passwords (never written anywhere) and logs in once as each
+- [ ] Claude Code adds `dashboard-config`, the served Supabase library, the four dashboard screens on live data with their actions, and the About page line; the supplier page is unchanged
+- [ ] Claude Code adds `fixtures/dashboard-wave.sql`, runs the data and screen checks it can, and the refusal checks half A as each role and logged out; pastes the results into PROGRESS.md; runs the verifier
+- [ ] Claude Code pushes the branch (confirmed on GitHub); the draft pull request carries it; Netlify builds the Deploy Preview; the builder says *checks* and does the builder rows on the preview, logging in as each named person (half B)
+- [ ] Claude Code runs the reviewer on the branch; blockers fixed; when the builder's rows pass, the pull request is marked ready and the builder merges on GitHub and deletes the branch; main deploys
+- [ ] Before the first supplier wave: the mock seed removed, Supabase on Pro, the bot check decided (Section 15), the real holders of the two roles named and their profiles updated
 
 ---
 
@@ -603,17 +789,17 @@ The Project Governor writes this section out as `docs/checks.md`. A failing chec
 | Question | Who answers it | Blocking? |
 |----------|---------------|-----------|
 | **Known risk, public form without a bot check.** This is a public form: anyone with the link can send it, and so can a bot. While you are testing with your own entries, that is fine. Before you share it beyond testing, add a bot check. That means a free Cloudflare account, a Turnstile widget for your site's address, two keys in Netlify (the site key for the form, the secret key for the submit function), and a check in the submit function. About 15 minutes. Ask me when you are ready and I will add it. | Builder, before sharing beyond testing | No, can resolve after the build |
-| Who is the first person to read the later dashboard (name and work email)? | Builder | No, needed only when the dashboard is specced |
 | Does The Corporate's privacy contact sign off the data notice, the lawful basis (contract or legitimate interest) and the retention "until deleted on request"? They may require a fixed retention period. | Builder, with the privacy contact | Yes, before launch (not before build) |
 | Who in The Corporate's team passes deletion requests to the platform owner, and who is the platform owner after the page moves to a company account? | Builder | No, before launch |
 | Does Procurement or EHS and Sustainability sign off the page before it goes to suppliers? | Builder | Yes, before launch (not before build) |
 | Is `https://ecovadis.com` the page the A Path button should open, or is there a customer-specific EcoVadis link or step for sharing a scorecard with The Corporate? Since v2.1 this button is the A Path's single next step. | Builder | Yes, before launch (not before build) |
 | Public URLs for the Supplier Code of Conduct and the Global Environmental Policy (to link from section 01) | Builder | No, added by iteration |
 | Is the questionnaire workbook final for the 2027 cycle (its title and file name say 2026)? The upload reader depends on the workbook's layout: if the workbook is swapped for one with different rows, the reader's expected rows must be updated in the same change. | Builder | Yes for the upload reader: confirm before the build that this layout is the one suppliers will use |
-| Until the dashboard exists, the builder reads submissions in the Supabase dashboard (no files exist since v2.1). Is that acceptable for the first supplier wave? | Builder | No |
+| Who holds the ESG lead and procurement lead roles when the tool goes to The Corporate (today both are the builder under two emails)? Their profiles are updated by the platform owner. | Builder | No, before the first supplier wave |
+| Are the matrix thresholds (exposed: 1 or more of 3; managed: 3 or more of 5) right for Wave 1? They are a sorting aid, not a score; changing them is a fix in one place. | Builder, with the programme team | No |
+| Should a dashboard user's name stay on their decisions after they leave, or be replaced with "former user" at once? (Default in Section 7: kept until they ask.) | Builder, with the privacy contact | No, before launch |
 
 ---
-
 ## Section 16: Tool Version History
 
 | Version | Date | What changed in the tool |
@@ -621,6 +807,7 @@ The Project Governor writes this section out as `docs/checks.md`. A failing chec
 | v1.0 | 9 November 2026 | Initial build |
 | v2.0 | 16 November 2026 | Submission through the tool: an on-page form mirroring the 30-question workbook, upload of the filled workbook with the answers read out and reviewed by the supplier before saving, a short record on the EcoVadis path, a Supabase database and private file storage, the data notice and the About page. Return by email removed. The tier changes from Tier 1 to Tier 2. The dashboard is deferred. |
 | v2.1 | 20 November 2026 | After the builder's test of v2.0 on the Deploy Preview: the A Path confirmation is one next step ("One step left", Go to EcoVadis as the single action) with one line of text before the form; the seven Quantitative questions accept a number only, with their unit, on the page and in the submit function, and an upload with text in a number cell is marked for correction on the review screen instead of refused; an uploaded workbook is read and never stored (no file storage, the bucket removed, `file_path` always empty); the supersede rule is unchanged. Same tier and access model. |
+| v3.0 | 07 December 2026 | The dashboard, a second view of the same tool behind a login: two named roles (ESG lead, procurement lead), email and password login with accounts created by the platform owner, a Change password screen; the ESG lead review screen (coverage against an invited count and target held in a settings row, a queue ordered by an on-screen matrix that is never stored, flags, the EcoVadis list, each supplier's answers, and three decisions: Accept, Ask clarification, Ask for change); the procurement actions screen (each ask becomes an action, moved Open to Sent to supplier to Resubmitted; no answers shown); decisions and actions saved in the database; the About page gains the dashboard line. The access model changes from A1 to A3 and the tier from 2 to 3. The supplier page is unchanged. |
 
 ---
 
