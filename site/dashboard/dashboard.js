@@ -127,5 +127,15 @@
     });
   }
 
-  window.TCD = { init: init, el: el, fmtDate: fmtDate, HOME: HOME, ROLE_LABEL: ROLE_LABEL, loadProfile: loadProfile, getDb: getDb };
+  // After a refused read or write: if the login no longer has an active profile, sign out and say so (spec Section 9).
+  // Resolves true when access is gone (the page is then leaving), false when the failure was something else.
+  function accessGone(client) {
+    return client.rpc('dashboard_role').then(function (r) {
+      if (!r.error && r.data) return false;
+      return client.auth.signOut().then(function () { window.location.replace('/dashboard/?noaccess=1'); return true; },
+        function () { window.location.replace('/dashboard/?noaccess=1'); return true; });
+    }, function () { return false; });
+  }
+
+  window.TCD = { accessGone: accessGone, init: init, el: el, fmtDate: fmtDate, HOME: HOME, ROLE_LABEL: ROLE_LABEL, loadProfile: loadProfile, getDb: getDb };
 })();

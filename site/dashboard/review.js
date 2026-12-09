@@ -129,7 +129,7 @@
       Q.questions.forEach(function (q) { qs[q.id] = q; });
       var rows = [];
       MATRIX.exposure.ids.concat(MATRIX.management.yesIds, [MATRIX.management.numberId]).forEach(function (id, i) {
-        var st = i < 3 ? sc.exp[i] : sc.man[i - 3];
+        var ne = MATRIX.exposure.ids.length, st = i < ne ? sc.exp[i] : sc.man[i - ne];
         rows.push([id + ' ' + (qs[id] ? qs[id].text : ''), stateWord(st)]);
       });
       var list = el('dl', { 'class': 'kv' });
@@ -204,8 +204,13 @@
       buttons.forEach(function (b) { b.disabled = true; });
       ctx.db.rpc('record_decision', { p_submission_id: sub.id, p_decision: kind, p_reason: kind === 'accept' ? null : reason }).then(function (r) {
         if (r.error) {
-          buttons.forEach(function (b) { b.disabled = false; });
-          fail('We could not save your decision. Nothing was recorded. Please try again.');
+          var already = r.error.code === '23505';
+          TCD.accessGone(ctx.db).then(function (gone) {
+            if (gone) return;
+            if (already) { refresh().then(function () { showStatus(['This supplier already has a decision. The screen now shows it.']); }); return; }
+            buttons.forEach(function (b) { b.disabled = false; });
+            fail('We could not save your decision. Nothing was recorded. Please try again.');
+          });
           return;
         }
         var lines = ['Decision saved on ' + TCD.fmtDate(new Date().toISOString()) + '.'];
@@ -243,9 +248,8 @@
       tally.appendChild(el('span', { text: 'Exposure' })); tally.appendChild(squares(sc.exp));
       tally.appendChild(el('span', { text: 'Managed' })); tally.appendChild(squares(sc.man));
       right.appendChild(tally);
-    } else if (opts.right) {
-      right.appendChild(el('span', { text: opts.right }));
     }
+    if (opts.right) right.appendChild(el('div', { 'class': 'status-word', text: opts.right }));
     sum.appendChild(right);
     det.appendChild(sum);
     var built = false;
@@ -353,29 +357,30 @@
   function drawMatrix(qsubs) {
     var host = $('matrix'); clear(host);
     var NS = 'http://www.w3.org/2000/svg';
-    var CW = 72, CH = 76, L = 44, T = 10, cols = 6, rows = 4, W = L + cols * CW, H = T + rows * CH + 34;
+    // The grid and the quadrant lines come from MATRIX: management points 0..(yes questions + the number question),
+    // exposure points 0..(exposure questions); managed from managedAt, exposed from exposedAt.
+    var cols = MATRIX.management.yesIds.length + 2, rows = MATRIX.exposure.ids.length + 1;
+    var mAt = MATRIX.management.managedAt, eAt = MATRIX.exposure.exposedAt;
+    var CW = 72, CH = 76, L = 44, T = 10, W = L + cols * CW, H = T + rows * CH + 34;
     function s(tag, attrs, text) { var n = document.createElementNS(NS, tag); Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); }); if (text !== undefined) n.textContent = text; return n; }
     var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Matrix of questionnaire suppliers by management points and exposure flags' });
     svg.style.maxWidth = W + 'px';
-    // quadrant tints: exposed rows are y >= 1 (top three rows), managed columns are x >= 3
     function cellX(x) { return L + x * CW; }
     function cellY(y) { return T + (rows - 1 - y) * CH; }
-    // quadrant backgrounds
-    svg.appendChild(s('rect', { x: cellX(0), y: cellY(3), width: 3 * CW, height: 3 * CH, fill: '#EAE4D5' }));      // Act now
-    svg.appendChild(s('rect', { x: cellX(3), y: cellY(3), width: 3 * CW, height: 3 * CH, fill: '#fff' }));         // Review
-    svg.appendChild(s('rect', { x: cellX(0), y: cellY(0), width: 3 * CW, height: CH, fill: '#fff' }));             // Develop
-    svg.appendChild(s('rect', { x: cellX(3), y: cellY(0), width: 3 * CW, height: CH, fill: '#F2F2F2' }));          // Keep
+    var top = T, splitY = cellY(eAt) + CH, bottom = T + rows * CH, splitX = cellX(mAt), right = L + cols * CW;
+    // quadrant backgrounds: Act now, Review, Develop, Keep
+    svg.appendChild(s('rect', { x: L, y: top, width: splitX - L, height: splitY - top, fill: '#EAE4D5' }));
+    svg.appendChild(s('rect', { x: splitX, y: top, width: right - splitX, height: splitY - top, fill: '#fff' }));
+    svg.appendChild(s('rect', { x: L, y: splitY, width: splitX - L, height: bottom - splitY, fill: '#fff' }));
+    svg.appendChild(s('rect', { x: splitX, y: splitY, width: right - splitX, height: bottom - splitY, fill: '#F2F2F2' }));
     svg.appendChild(s('rect', { x: L, y: T, width: cols * CW, height: rows * CH, fill: 'none', stroke: '#B6B09F', 'stroke-width': '0.5' }));
-    svg.appendChild(s('line', { x1: cellX(3), y1: T, x2: cellX(3), y2: T + rows * CH, stroke: '#000', 'stroke-width': '1' }));
-    svg.appendChild(s('line', { x1: L, y1: cellY(0), x2: L + cols * CW, y2: cellY(0), stroke: '#000', 'stroke-width': '1' }));
-    for (var x = 0; x < cols; x++) svg.appendChild(s('text', { x: cellX(x) + CW / 2, y: T + rows * CH + 16, 'text-anchor': 'middle', 'font-size': '12', fill: '#5F5A4D' }, String(x)));
+    svg.appendChild(s('line', { x1: splitX, y1: top, x2: splitX, y2: bottom, stroke: '#000', 'stroke-width': '1' }));
+    svg.appendChild(s('line', { x1: L, y1: splitY, x2: right, y2: splitY, stroke: '#000', 'stroke-width': '1' }));
+    for (var x = 0; x < cols; x++) svg.appendChild(s('text', { x: cellX(x) + CW / 2, y: bottom + 16, 'text-anchor': 'middle', 'font-size': '12', fill: '#5F5A4D' }, String(x)));
     for (var y = 0; y < rows; y++) svg.appendChild(s('text', { x: L - 10, y: cellY(y) + CH / 2 + 4, 'text-anchor': 'end', 'font-size': '12', fill: '#5F5A4D' }, String(y)));
     svg.appendChild(s('text', { x: L + cols * CW / 2, y: H - 2, 'text-anchor': 'middle', 'font-size': '12', fill: '#5F5A4D' }, 'Management points'));
-    [['Act now', 6, T + 16], ['Review', cellX(3) + 6, T + 16], ['Develop', 6, 0], ['Keep', cellX(3) + 6, 0]].forEach(function (q) {
-      var tx = q[0] === 'Develop' || q[0] === 'Keep' ? cellX(0) : 0;
-      var yy = q[0] === 'Develop' || q[0] === 'Keep' ? cellY(0) + 14 : q[2];
-      var xx = q[0] === 'Act now' ? L + 6 : q[0] === 'Review' ? cellX(3) + 6 : q[0] === 'Develop' ? L + 6 : cellX(3) + 6;
-      svg.appendChild(s('text', { x: xx, y: yy, 'font-size': '12', 'font-weight': '500', fill: '#000' }, q[0]));
+    [['Act now', L + 6, top + 16], ['Review', splitX + 6, top + 16], ['Develop', L + 6, splitY + 14], ['Keep', splitX + 6, splitY + 14]].forEach(function (q) {
+      svg.appendChild(s('text', { x: q[1], y: q[2], 'font-size': '12', 'font-weight': '500', fill: '#000' }, q[0]));
     });
     // squares, grouped per cell
     var cells = {};
@@ -412,6 +417,7 @@
   TCD.init({ screen: 'ESG lead review', access: 'ESG lead only. Contains supplier answers.', roles: ['esg_lead'] }).then(function (c) {
     ctx = c;
     refresh().catch(function () {
+      TCD.accessGone(ctx.db);
       var f = $('fatal'); f.textContent = 'This account has no access to the dashboard, or the data could not be read. Please try again.'; f.hidden = false;
       $('eyebrow').textContent = '';
     });

@@ -49,7 +49,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 th{font-size:12px;font-weight:500;color:var(--tc-muted);text-align:left;padding:8px 10px;border-bottom:.5px solid var(--tc-stone)}
 td{padding:10px;border-bottom:.5px solid var(--tc-border);vertical-align:top}
 tr:nth-child(even) td{background:var(--tc-chalk)}
-.tablewrap{overflow-x:auto}
+.tablewrap{overflow-x:auto;position:relative;max-width:100%}
 .big{font-family:var(--tc-font-display);font-size:36px;font-weight:700;line-height:1}
 .big small{font-family:var(--tc-font-body);font-size:15px;font-weight:300;color:var(--tc-muted)}
 .sl{font-size:13px;color:var(--tc-muted);margin-top:6px}
@@ -107,3 +107,4 @@ svg text{font-family:var(--tc-font-body)}
 @media(max-width:900px){.grid,.grid2{grid-template-columns:1fr}.detail{padding-left:4px}.kv{grid-template-columns:1fr}}
 @media(max-width:480px){.qrow>summary{grid-template-columns:28px minmax(0,1fr)}.qrow>summary .right{grid-column:2;text-align:left}.tally{justify-content:start}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.status-word{font-size:13px;font-weight:500;margin-top:var(--sm)}

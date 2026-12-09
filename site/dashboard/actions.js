@@ -32,7 +32,7 @@
     var db = ctx.db;
     return Promise.all([
       db.from('procurement_actions').select('id, submission_id, action, status, created_at, sent_at, resubmitted_at'),
-      db.from('submissions').select('id, company_name, contact_name, contact_email').eq('status', 'received'),
+      db.from('submissions').select('id, company_name, contact_name, contact_email, status'),
       db.from('review_decisions').select('submission_id, reason'),
       db.from('programme_settings').select('wave_name, invited_count, target_count').eq('id', 1).maybeSingle()
     ]).then(function (r) {
@@ -46,7 +46,8 @@
           company_name: s.company_name || '', contact_name: s.contact_name || '', contact_email: s.contact_email || '', reason: reasons[a.submission_id] || '' };
       });
       data.settings = r[3].data;
-      data.counts = { submitted: r[1].data.length, awaiting: r[1].data.filter(function (s) { return reasons[s.id] === undefined; }).length };
+      var current = r[1].data.filter(function (s) { return s.status === 'received'; });
+      data.counts = { submitted: current.length, awaiting: current.filter(function (s) { return reasons[s.id] === undefined; }).length };
     });
   }
 
@@ -100,13 +101,16 @@
       var res = Array.isArray(r.data) ? r.data[0] : r.data;
       row.status = res.status; row.sent_at = res.sent_at; row.resubmitted_at = res.resubmitted_at;
       render();
-    }).catch(function () { btn.disabled = false; err.textContent = MOVE_ERROR; err.hidden = false; });
+    }).catch(function () {
+      TCD.accessGone(ctx.db).then(function (gone) { if (gone) return; btn.disabled = false; err.textContent = MOVE_ERROR; err.hidden = false; });
+    });
   }
 
   TCD.init({ screen: 'Procurement actions', access: 'ESG lead and procurement lead. No supplier answers.', accessPlain: true, roles: ['procurement_lead', 'esg_lead'] }).then(function (c) {
     ctx = c;
     $('filter').addEventListener('change', render);
     (c.profile.role === 'procurement_lead' ? loadProcurement() : loadEsg()).then(render).catch(function () {
+      TCD.accessGone(ctx.db);
       var f = $('fatal'); f.textContent = 'This account has no access to the dashboard, or the data could not be read. Please try again.'; f.hidden = false; $('eyebrow').textContent = '';
     });
   });
