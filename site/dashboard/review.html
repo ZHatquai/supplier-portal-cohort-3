@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Supplier review, The Corporate dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="/dashboard/dashboard.css">
+</head>
+<body>
+<div class="page">
+  <div id="hdr"></div>
+  <main>
+    <p class="msg" id="fatal" role="alert" hidden></p>
+    <p class="msg ok sticky-msg" id="status" role="status" hidden></p>
+    <p class="label" style="margin-top:var(--xl)" id="eyebrow">Loading</p>
+    <h1 id="headline"></h1>
+    <p class="lede" id="lede"></p>
+
+    <div class="grid">
+      <section aria-labelledby="qTitle">
+        <h2 id="qTitle">Suppliers to decide</h2>
+        <p class="rule">Questionnaire suppliers with no decision, Act now first, then most exposed. Open a row to read that supplier's answers and decide.</p>
+        <div class="tkey"><span><i class="t y"></i>Yes</span><span><i class="t"></i>No</span><span><i class="t na"></i>Not answered</span><span>Exposure: S3-2, S4-2, S6-1. Managed: S2-4, S7-1, S7-2, S7-4, S2-3.</span></div>
+        <div class="q" id="queue"></div>
+      </section>
+      <aside>
+        <div class="stat">
+          <h2>Coverage</h2>
+          <p id="covLine"></p>
+          <div id="covBar"></div>
+          <div class="legend" id="covLegend"></div>
+        </div>
+        <div class="stat">
+          <h2>Flags</h2>
+          <p class="rule" id="flagBase"></p>
+          <div id="flags"></div>
+          <div class="legend"><span><i class="sw" style="background:#000"></i>In Act now</span><span><i class="sw" style="background:var(--tc-stone)"></i>Other quadrants</span></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="grid2">
+      <section aria-labelledby="mxTitle">
+        <h2 id="mxTitle">Matrix</h2>
+        <p class="rule">Management points across (0 to 5), exposure flags up (0 to 3). One numbered square per questionnaire supplier, numbered as in the queue. Worked out on screen from the answers. Not stored and not a score.</p>
+        <div id="matrix"></div>
+      </section>
+      <section aria-labelledby="ecoTitle">
+        <h2 id="ecoTitle">EcoVadis suppliers</h2>
+        <p class="rule">Listed, not scored. Open a row to record a decision.</p>
+        <div class="q" id="eco"></div>
+      </section>
+    </div>
+
+    <section style="margin-top:var(--xl)" aria-labelledby="decTitle">
+      <h2 id="decTitle">Decided</h2>
+      <p class="rule">Every received submission with a decision.</p>
+      <div class="q" id="decided"></div>
+    </section>
+  </main>
+  <div id="ftr"></div>
+</div>
+<script src="/dashboard/vendor/supabase-js-2.119.0.umd.js"></script>
+<script src="/js/questions.js"></script>
+<script src="/dashboard/dashboard.js"></script>
+<script src="/dashboard/review.js"></script>
+</body>
+</html>

@@ -32,7 +32,7 @@ Session 6 (07 December 2026): change to v3.0, the dashboard. Spec v3.0, dashboar
 - [ ] Builder: set Auth in the Supabase dashboard (confirm email off, sign-ups off) and add the two redirect URLs (production and the `*--supplier-portal-cohort-3` preview wildcard) (v3.0 revision)
 - [ ] Builder: create the two logins in the Supabase dashboard with starter passwords (never written anywhere) and log in once as each (v3.0 revision)
 - [x] (built 09 December 2026, smoke-tested at 360px, row results after the verifier) `dashboard-config` function and the pinned supabase-js copy in site/dashboard/vendor/; log-in and Change password screens (v3.0 revision) — then run its rows in docs/checks.md and the verifier
-- [ ] ESG lead review screen on live data, with its decision actions, after reference/dashboard/esg-lead-dashboard.html (v3.0 revision) — then run its rows in docs/checks.md and the verifier
+- [x] (built 09 December 2026, rendered against a mock database; live-data rows D22 to D26 still to run) ESG lead review screen on live data, with its decision actions, after reference/dashboard/esg-lead-dashboard.html (v3.0 revision) — then run its rows in docs/checks.md and the verifier
 - [ ] Procurement actions screen on live data, after reference/dashboard/procurement-actions.html (v3.0 revision) — then run its rows in docs/checks.md and the verifier
 - [ ] About page: the dashboard line and version 3.0 (v3.0 revision) — then run its rows in docs/checks.md and the verifier
 - [ ] fixtures/dashboard-wave.sql and tools/export_dashboard.sql check; data checks D22 to D33 and refusal half A as the ESG lead, the procurement lead, a login with no profile and logged out; paste results under Check results and Refusal test record (v3.0 revision)
