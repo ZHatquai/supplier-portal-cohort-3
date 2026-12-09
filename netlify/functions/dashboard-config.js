@@ -4,10 +4,11 @@
 
 const { json } = require('../lib/http.js');
 
+// Reads only the two public values (CLAUDE.md Hard Rules): VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.
 function supabaseUrl() {
-  const candidates = [process.env.SUPABASE_URL, process.env.VITE_SUPABASE_URL, process.env.SUPABASE_DATABASE_URL];
-  const found = candidates.find((u) => typeof u === 'string' && /^https:\/\//.test(u)) || '';
-  try { return found ? new URL(found).origin : ''; } catch (e) { return ''; }
+  const u = process.env.VITE_SUPABASE_URL;
+  if (typeof u !== 'string' || !/^https:\/\//.test(u)) return '';
+  try { return new URL(u).origin; } catch (e) { return ''; }
 }
 
 exports.handler = async (event) => {

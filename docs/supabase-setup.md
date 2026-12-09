@@ -169,10 +169,10 @@ None since v2.1. The tool stores no file: an uploaded workbook is read in memory
 
 | Name | Read by | Set where | Public or secret |
 |---|---|---|---|
-| VITE_SUPABASE_URL | the Netlify Functions (project address); dashboard-config returns it to the dashboard pages | Netlify env (extension) | public |
+| VITE_SUPABASE_URL | submit (project address, after SUPABASE_URL if set); dashboard-config reads only this one and returns its origin to the dashboard pages | Netlify env (extension) | public |
 | VITE_SUPABASE_ANON_KEY | dashboard-config only, which returns it to the dashboard pages | Netlify env (extension); value = publishable key | public |
 | SUPABASE_SERVICE_ROLE_KEY | the Netlify Functions | Netlify env (extension); value = secret key | secret |
-| SUPABASE_DATABASE_URL | nothing | Netlify env (extension) | secret |
+| SUPABASE_DATABASE_URL | submit only, as a last fallback for the project address (an https value only; a database connection string is never used) | Netlify env (extension) | secret |
 
 To be verified once the builder connects the extension; corrected here if the names differ.
 
