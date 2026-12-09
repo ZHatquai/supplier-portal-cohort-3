@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Log in, The Corporate dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="/dashboard/dashboard.css">
+</head>
+<body>
+<div class="page">
+  <div id="hdr"></div>
+  <main>
+    <h1>Log in</h1>
+    <p class="lede">For The Corporate's ESG lead and procurement lead.</p>
+    <p class="msg" id="fatal" role="alert" hidden></p>
+    <form class="card" id="form" novalidate>
+      <p class="msg" id="err" role="alert" hidden></p>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn primary" type="submit" id="go">Log in</button>
+    </form>
+  </main>
+  <div id="ftr"></div>
+</div>
+<script src="/dashboard/vendor/supabase-js-2.119.0.umd.js"></script>
+<script src="/dashboard/dashboard.js"></script>
+<script>
+(function () {
+  var err = document.getElementById('err');
+  function show(t) { err.textContent = t; err.hidden = false; }
+  if (/[?&]noaccess=1/.test(location.search)) show('This account has no access to the dashboard.');
+  TCD.init({ screen: 'Log in', login: true }).then(function (ctx) {
+    if (ctx.noAccess) { show('This account has no access to the dashboard.'); ctx.signOut(); }
+    var form = document.getElementById('form'), go = document.getElementById('go');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      err.hidden = true;
+      var email = document.getElementById('email').value.trim(), pw = document.getElementById('pw').value;
+      if (!email || !pw) { show('Email or password is not right.'); return; }
+      go.disabled = true;
+      ctx.db.auth.signInWithPassword({ email: email, password: pw }).then(function (r) {
+        if (r.error || !r.data || !r.data.session) { go.disabled = false; show('Email or password is not right.'); return; }
+        TCD.loadProfile(ctx.db).then(function (p) {
+          if (!p) { return ctx.db.auth.signOut().then(function () { go.disabled = false; show('This account has no access to the dashboard.'); }); }
+          window.location.replace(TCD.HOME[p.role]);
+        });
+      }, function () { go.disabled = false; show('Email or password is not right.'); });
+    });
+  });
+})();
+</script>
+</body>
+</html>
