@@ -5,7 +5,7 @@
 
   /* The matrix: question ids and thresholds live here and nowhere else. Worked out on screen, never stored. */
   var MATRIX = {
-    exposure: { ids: ['S3-2', 'S4-2', 'S6-1'], exposedAt: 1 },
+    exposure: { ids: ['S3-2', 'S4-2', 'S6-1'], labels: ['PFAS', 'Water stress', 'Protected area'], pfasId: 'S3-2', exposedAt: 1 },
     management: { yesIds: ['S2-4', 'S7-1', 'S7-2', 'S7-4'], numberId: 'S2-3', managedAt: 3 }
   };
   var SCORED_IDS = MATRIX.exposure.ids.concat(MATRIX.management.yesIds, [MATRIX.management.numberId]);
@@ -80,7 +80,7 @@
     var mp = man.filter(function (s) { return s === 'y'; }).length;
     var exposed = ep >= MATRIX.exposure.exposedAt, managed = mp >= MATRIX.management.managedAt;
     var quadrant = exposed ? (managed ? 'Review' : 'Act now') : (managed ? 'Keep' : 'Develop');
-    return { exp: exp, man: man, ep: ep, mp: mp, quadrant: quadrant, pfas: qState(a, 'S3-2') === 'y' };
+    return { exp: exp, man: man, ep: ep, mp: mp, quadrant: quadrant, pfas: qState(a, MATRIX.exposure.pfasId) === 'y' };
   }
 
   /* ---------- small builders ---------- */
@@ -287,6 +287,7 @@
       ' still to decide. ' + subs.length + ' of ' + st.invited_count + ' invited suppliers have submitted.';
 
     // queue
+    $('tkeyIds').textContent = 'Exposure: ' + MATRIX.exposure.ids.join(', ') + '. Managed: ' + MATRIX.management.yesIds.concat([MATRIX.management.numberId]).join(', ') + '.';
     var qn = $('queue'); clear(qn);
     $('qTitle').textContent = plural(todo.length, 'supplier', 'suppliers') + ' to decide';
     if (!todo.length) qn.appendChild(el('p', { 'class': 'rule', text: 'Every questionnaire supplier has a decision.' }));
@@ -299,7 +300,7 @@
     $('covLine').textContent = submitted + ' of ' + st.invited_count + ' invited. ' + (short > 0 ? short + ' short of the target of ' + st.target_count + '.' : 'Target of ' + st.target_count + ' reached.');
     var bar = $('covBar'); clear(bar);
     var base = Math.max(st.invited_count, submitted);
-    if (base > 0) {
+    if (st.invited_count > 0) {
       var b = el('div', { 'class': 'bar', role: 'img', 'aria-label': nQ + ' questionnaire, ' + nE + ' EcoVadis, ' + pending + ' pending' });
       [[nQ, '#000'], [nE, 'var(--tc-stone)'], [pending, '#fff']].forEach(function (p) { if (p[0] > 0) b.appendChild(el('i', { style: 'width:' + (p[0] / base * 100) + '%;background:' + p[1] })); });
       bar.appendChild(b);
@@ -312,7 +313,7 @@
     // flags
     $('flagBase').textContent = 'Flag = Yes on the question. Base: ' + plural(nQ, 'questionnaire supplier', 'questionnaire suppliers') + '. One supplier can carry several flags.';
     var fl = $('flags'); clear(fl);
-    [['S3-2', 'PFAS'], ['S4-2', 'Water stress'], ['S6-1', 'Protected area']].forEach(function (f) {
+    MATRIX.exposure.ids.map(function (id, i) { return [id, MATRIX.exposure.labels[i]]; }).forEach(function (f) {
       var inAct = 0, other = 0;
       qsubs.forEach(function (x) { if (qState(state.scored[x.sub.id] || {}, f[0]) === 'y') { if (x.sc.quadrant === 'Act now') inAct++; else other++; } });
       var r = el('div', { 'class': 'frow' });
@@ -402,7 +403,7 @@
     var lab = el('p', { style: 'margin-top:8px' });
     lab.appendChild(el('span', { 'class': 'qlabel', text: 'Act now: exposed and not managed' }));
     host.appendChild(lab);
-    host.appendChild(el('p', { 'class': 'rule', text: 'Exposed at 1 or more exposure flags. Managed at 3 or more management points. Filled squares are still to decide.' }));
+    host.appendChild(el('p', { 'class': 'rule', text: 'Exposed at ' + MATRIX.exposure.exposedAt + ' or more exposure flags. Managed at ' + MATRIX.management.managedAt + ' or more management points. Filled squares are still to decide.' }));
     host.appendChild(el('p', { 'class': 'rule', text: 'Worked out on screen from the answers. Not stored and not a score.' }));
   }
 
