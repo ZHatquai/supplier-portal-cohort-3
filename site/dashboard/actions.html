@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Supplier engagement actions, The Corporate dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="/dashboard/dashboard.css">
+<style>
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--lg);margin:var(--xl) 0;border-top:1px solid #000;padding-top:var(--md)}
+.filter{display:flex;flex-wrap:wrap;gap:var(--sm);align-items:center;margin:var(--md) 0}
+.filter label{font-size:13px;font-weight:500}
+.filter select{font-family:inherit;font-size:15px;font-weight:300;border:.5px solid var(--tc-stone);border-radius:0;background:#fff;color:#000;padding:10px 14px;min-height:44px}
+td .btn{padding:10px 14px;font-size:12px;white-space:normal}
+table{background:#fff;border:.5px solid var(--tc-stone)}
+@media(max-width:800px){.strip{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div id="hdr"></div>
+  <main>
+    <p class="msg" id="fatal" role="alert" hidden></p>
+    <p class="msg" id="err" role="alert" hidden></p>
+    <p class="label" style="margin-top:var(--xl)" id="eyebrow">Loading</p>
+    <h1 id="headline"></h1>
+    <p class="lede" id="lede"></p>
+    <div class="strip" id="strip"></div>
+    <h2>Actions for procurement</h2>
+    <p class="rule">One row per action. The ESG lead writes the reason in plain words. Supplier answers never appear on this screen.</p>
+    <div class="filter"><label for="filter">Status</label>
+      <select id="filter"><option value="all">All</option><option value="open">Open</option><option value="sent_to_supplier">Sent to supplier</option><option value="resubmitted">Resubmitted</option></select></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th scope="col">Supplier</th><th scope="col">Action</th><th scope="col">Reason</th><th scope="col">Supplier contact</th><th scope="col">Passed on</th><th scope="col">Status</th><th scope="col"><span class="sr">Move</span></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </main>
+  <div id="ftr"></div>
+</div>
+<script src="/dashboard/vendor/supabase-js-2.119.0.umd.js"></script>
+<script src="/dashboard/dashboard.js"></script>
+<script src="/dashboard/actions.js"></script>
+</body>
+</html>

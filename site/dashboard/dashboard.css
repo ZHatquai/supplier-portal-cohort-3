@@ -106,3 +106,4 @@ svg text{font-family:var(--tc-font-body)}
 .sticky-msg{position:sticky;top:0;z-index:2}
 @media(max-width:900px){.grid,.grid2{grid-template-columns:1fr}.detail{padding-left:4px}.kv{grid-template-columns:1fr}}
 @media(max-width:480px){.qrow>summary{grid-template-columns:28px minmax(0,1fr)}.qrow>summary .right{grid-column:2;text-align:left}.tally{justify-content:start}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
