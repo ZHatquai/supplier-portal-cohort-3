@@ -48,10 +48,12 @@ Deployment: GitHub push, Netlify auto-deploys. You work on a branch and push it;
 
 ## Environment Variables
 From the spec's contract. Written by the Supabase extension; values checked once by the builder (they start with `sb_`; the variable names are historical):
-VITE_SUPABASE_URL: the Netlify Functions' project address, public; `dashboard-config` returns it to the dashboard pages (the supplier page does not use it)
-VITE_SUPABASE_ANON_KEY: written by the extension, public, publishable key (`sb_publishable_...`); read by `dashboard-config` only, which returns it to the dashboard pages
+SUPABASE_URL: the Netlify Functions' project address, public; `dashboard-config` returns it to the dashboard pages (the supplier page does not use it)
+SUPABASE_ANON_KEY: written by the extension (no prefix), public, publishable key (`sb_publishable_...`); read by `dashboard-config` only, which returns it to the dashboard pages and refuses a secret key
+(VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are read as fallbacks only; the extension on this site writes no prefix)
 SUPABASE_SERVICE_ROLE_KEY: Netlify Functions only, SECRET, its value is the secret key (`sb_secret_...`); never VITE_-prefixed
 SUPABASE_DATABASE_URL: secret, unused unless a function needs a direct connection
+SUPABASE_JWT_SECRET: written by the extension, secret, read by no code
 If the extension writes different names or `eyJ` values, tell the builder, record the real names in docs/supabase-setup.md section 8; a legacy secret key keeps working until rotated (a handover item). No value ever appears in code or in any committed file. At session start confirm these exist before first use.
 
 ## Supabase

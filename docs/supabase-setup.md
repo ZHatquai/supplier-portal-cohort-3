@@ -161,7 +161,7 @@ None since v2.1. The tool stores no file: an uploaded workbook is read in memory
 
 ## 7. Auth
 
-- Status (09 December 2026): the schema is ready; the Auth settings are the builder's step and are not set yet. Target: email and password, "Confirm email" OFF, "Enable sign-ups" OFF; the platform owner creates the two users in the dashboard (auto-confirm, starter password handed over in person); the redirect-URL allowlist carries https://supplier-portal-cohort-3.netlify.app/** and https://*--supplier-portal-cohort-3.netlify.app/**.
+- Status (09 December 2026): set by the builder and confirmed: the two logins exist and are linked to their profiles. As set: email and password, "Confirm email" OFF, "Enable sign-ups" OFF; the platform owner creates the two users in the dashboard (auto-confirm, starter password handed over in person); the redirect-URL allowlist carries https://supplier-portal-cohort-3.netlify.app/** and https://*--supplier-portal-cohort-3.netlify.app/**.
 - Profiles: two, seeded by email, both unlinked until the logins exist (link_login_to_profile links each on creation).
 - Forgotten password: the platform owner resets it with one Claude Code admin command or deletes and re-creates the login; the profile relinks by email.
 
@@ -169,12 +169,13 @@ None since v2.1. The tool stores no file: an uploaded workbook is read in memory
 
 | Name | Read by | Set where | Public or secret |
 |---|---|---|---|
-| VITE_SUPABASE_URL | submit (project address, after SUPABASE_URL if set); dashboard-config reads only this one and returns its origin to the dashboard pages | Netlify env (extension) | public |
-| VITE_SUPABASE_ANON_KEY | dashboard-config only, which returns it to the dashboard pages | Netlify env (extension); value = publishable key | public |
-| SUPABASE_SERVICE_ROLE_KEY | the Netlify Functions | Netlify env (extension); value = secret key | secret |
+| SUPABASE_URL | submit and dashboard-config (project address; dashboard-config returns its origin to the dashboard pages) | Netlify env (set before the extension, same project address) | public |
+| SUPABASE_ANON_KEY | dashboard-config only, which returns it to the dashboard pages; refused if it holds a secret key | Netlify env (extension, no prefix); value = publishable key | public |
+| SUPABASE_SERVICE_ROLE_KEY | submit only | Netlify env (locked; Builds, Functions, Runtime); value = secret key | secret |
 | SUPABASE_DATABASE_URL | submit only, as a last fallback for the project address (an https value only; a database connection string is never used) | Netlify env (extension) | secret |
+| SUPABASE_JWT_SECRET | nothing: no code reads it | Netlify env (extension) | secret |
 
-To be verified once the builder connects the extension; corrected here if the names differ.
+Verified 09 December 2026 from the builder's Netlify screen, after the extension was reconnected with no prefix: the five names above, and no VITE_ name. The functions still accept VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY as fallbacks if the extension is ever reconnected with that prefix; no VITE_ prefix is ever used for a secret.
 
 ## 9. Notes and flags for future sessions
 
