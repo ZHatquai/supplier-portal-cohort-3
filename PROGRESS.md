@@ -3,14 +3,14 @@
 > Claude Code: read this file at the start of every session, before touching anything. Update it at every save point. Replace content, do not append. History lives in git.
 
 **Session:** 6
-**Last updated:** 07 December 2026
+**Last updated:** 09 December 2026
 **Live URL:** https://supplier-portal-cohort-3.netlify.app/ [Rule: fill in after the first successful deploy]
 **First deploy:** 9 November 2026 [Rule: the date the first pull request was merged with all builder checks passing; a record only]
-**Stage:** business logic and database [Rule: one of business logic and database / second screen and access design / login and access rules together / deploy and maintain. Decided by what exists, never by a week or version.]
+**Stage:** login and access rules together [Rule: one of business logic and database / second screen and access design / login and access rules together / deploy and maintain. Decided by what exists, never by a week or version.]
 **Supabase project:** created by the builder on 16 November 2026: "the-corporate-sustainability", ref huahhrvlvkqktvvimylo, URL https://huahhrvlvkqktvvimylo.supabase.co, eu-central-1 (Frankfurt), Free plan [Rule: the only place project existence is recorded]
 
 ## Plan for this session
-Session 6 (07 December 2026), lane: change to v3.0, the dashboard (intent docs/intent-2026-12-07.md). Order set by the builder, with a stop for the builder's OK after each step: 1. Tool Architect, Iteration Mode: spec v3.0 (done, confirmed). 2. Access Architect, full run: access-matrix.md and user-stories.md (done). 3. Project Governor, Iteration Mode: CLAUDE.md and docs/checks.md for v3.0 (next). Then the build plan, which needs the builder's approval before any code or database change. One draft pull request. [Rule: Claude Code opens in plan mode, states the lane, proposes the plan and writes the approved plan here (3 to 8 lines). Replaced each session.]
+[Rule: Claude Code opens in plan mode, states the lane, proposes the plan and writes the approved plan here (3 to 8 lines). Replaced each session.]
 
 ## Current state
 The page is live at https://supplier-portal-cohort-3.netlify.app/ at v2.1; the code on main is identical to the reviewed branch head f136989. The builder checked every builder row on the live site on 23 November 2026 (all PASS). Supabase is connected to the Netlify site (keys start with sb_).
@@ -20,13 +20,23 @@ Page (site/): sections 01 to 04, footer, about.html at v2.1. A Path: one line, s
 [Rule: describes what exists and works right now, never what is planned. Completed checklist items are absorbed here in compressed form.]
 
 ## Last session
-Session 4 (20 November 2026): spec v2.1 built (A Path one step, number-only fields, no stored workbook), migration v2_1_no_file_storage applied, verifier and reviewer passed with no blockers. Session 5 (23 November 2026) recorded the builder's checks on the live site.
+Session 6 (07 December 2026): change to v3.0, the dashboard. Spec v3.0, dashboard designs (reference/dashboard/), access-matrix.md and user-stories.md (full run) written and confirmed. On 09 December 2026 the Project Governor ran in Iteration Mode: CLAUDE.md and docs/checks.md regenerated for v3.0 (Tier 3, A3); the build plan and the build come next. Session 5 (23 November 2026) recorded the builder's checks on the live v2.1 site.
 [Rule: 3 to 5 lines maximum. Replace each session.]
 
 ## Remaining work
 - [ ] Before launch (see Known issues): sign-off owner, A Path link, workbook final for the 2027 cycle
 - [ ] Before the first supplier wave: remove the mock Wave 1 seed (delete block at the end of fixtures/seed-wave1-28.sql, answers first)
 - [ ] Builder: upgrade the Supabase project to Pro in the dashboard before the first supplier wave; Free has no backups and pauses when idle
+- [ ] Plan the v3.0 build; the builder approves it before any code or database change (v3.0 revision)
+- [ ] Builder: set Auth in the Supabase dashboard (confirm email off, sign-ups off) and add the two redirect URLs (production and the `*--supplier-portal-cohort-3` preview wildcard) (v3.0 revision)
+- [ ] Migrations, each saved in supabase/migrations/ and recorded in docs/supabase-setup.md (Auth section included): profiles seeded by email with the link trigger on auth.users; review_decisions, procurement_actions, programme_settings (seeded Wave 1, 50, 43); RLS on from creation; every line of the access matrix policy plan with the mechanism it names (policies; dashboard_role(), record_decision, advance_action, procurement_action_list, procurement_counts under the function contract); no write grant for authenticated; nothing dropped or renamed. No real supplier rows exist (mock seed only), so no export is needed; export first if real rows appear (v3.0 revision)
+- [ ] Builder: create the two logins in the Supabase dashboard with starter passwords (never written anywhere) and log in once as each (v3.0 revision)
+- [ ] `dashboard-config` function and the pinned supabase-js copy in site/dashboard/vendor/; log-in and Change password screens (v3.0 revision) — then run its rows in docs/checks.md and the verifier
+- [ ] ESG lead review screen on live data, with its decision actions, after reference/dashboard/esg-lead-dashboard.html (v3.0 revision) — then run its rows in docs/checks.md and the verifier
+- [ ] Procurement actions screen on live data, after reference/dashboard/procurement-actions.html (v3.0 revision) — then run its rows in docs/checks.md and the verifier
+- [ ] About page: the dashboard line and version 3.0 (v3.0 revision) — then run its rows in docs/checks.md and the verifier
+- [ ] fixtures/dashboard-wave.sql and tools/export_dashboard.sql check; data checks D22 to D33 and refusal half A as the ESG lead, the procurement lead, a login with no profile and logged out; paste results under Check results and Refusal test record (v3.0 revision)
+- [ ] Push the branch (confirmed); the draft pull request; the builder's rows on the Deploy Preview, logging in as each named person (refusal half B); reviewer passes; ready only when the rows pass (v3.0 revision)
 [Rule: completed items leave this list and are absorbed into Current state. This list only shrinks.]
 
 ## Check results
@@ -80,6 +90,7 @@ Reported by the builder on 16 November 2026: all builder checks (S1 to S12 on th
 - v2.1: the A Path's three numbered steps and its weekly-validation line are removed from the panel; section 03 still says validations are processed weekly.
 - Session 5: the mock Wave 1 seed was loaded straight into the tables with the connector (data only, not through submit), so the later dashboard has realistic rows to design against. Nine S5-1 answers were adjusted to the v2.1 number rule (number in the answer, breakdown in the note); the seed is marked by @example.com and removable in one block.
 - Session 5: the dashboard CSV comes from tools/export_dashboard.sql (one row per received submission, response and note columns per question, numbers as numbers), not from the Table Editor, whose export gives the two tables separately.
+- v3.0: the Backlog item "Dashboard showing every submission, with its login, a reading role and a named first reader" was promoted into Remaining work (spec v3.0 brings it into scope).
 [Rule: one line per decision made during the build that is not in the spec. Future sessions depend on these to stay consistent.]
 
 ## Known issues
@@ -97,11 +108,14 @@ Reported by the builder on 16 November 2026: all builder checks (S1 to S12 on th
 - Uploaded workbooks with S5-2 formatted as a percentage in Excel (for example 35% stored as 0.35) read as 0.35; the review shows it so the supplier can correct it.
 - The live tables hold mock data (28 seeded submissions on @example.com) until the seed is removed; anyone reading the tables must not mistake them for supplier answers.
 - The brand skill ships no logo files; draw the logo as inline SVG or CSS from the brand rules.
+- Spec revised to v3.0 on 07 December 2026: CLAUDE.md and docs/checks.md regenerated by Project Governor (09 December 2026); access-matrix.md and user-stories.md from the Access Architect's full run.
+- Before launch: confirm the matrix thresholds (exposed at 1 or more of 3, managed at 3 or more of 5) are right for Wave 1; they live in one place in the dashboard code.
+- Before launch: decide with the privacy contact whether a dashboard user's name stays on their decisions after they leave (default: kept until they ask).
+- procurement_actions carries sent_by and resubmitted_by (access matrix Section 5) beside the spec's sent_at and resubmitted_at; the matrix names the columns.
 [Rule: bugs, edge cases, and deferred fixes. One line each. Remove when resolved.]
 
 ## Backlog
-- Dashboard showing every submission, with its login, a reading role and a named first reader: a later change (v3.0); the database is built login-ready
-- Supplier login and saved progress, including saving a half-finished form: Charter lists supplier accounts as out of scope
+- Supplier login and saved progress, including saving a half-finished form: Charter lists supplier accounts as out of scope (dashboard logins for the ESG lead and procurement lead are in v3.0)
 - Supplier editing or withdrawing a submission after confirming: a new submission replaces the old one
 - Email notice to inbox@thecorporate.com for each submission, and any confirmation email: pending a sender (a sending domain or a company mailbox); the tool works without it
 - Bot check (Cloudflare Turnstile): known risk, see the spec; add before sharing the link beyond testing
@@ -110,13 +124,14 @@ Reported by the builder on 16 November 2026: all builder checks (S1 to S12 on th
 - Languages other than English: validate the core page first
 - Links to the Supplier Code of Conduct and Global Environmental Policy: no public URLs supplied yet; added by iteration
 - Handover: Netlify and Supabase accounts are the builder's own; move them to company-owned accounts when the page is adopted; backups (Pro: Supabase daily; Free: none, the migration files and a data export are the rebuild path); alerts (Netlify Free: check Deploys after each push); where the keys live and how to rotate one; who supports the page and handles deletion requests; how to retire it
+- Procurement checks the EcoVadis links (builder, 07 December 2026): not in v3.0; the ESG lead's EcoVadis list shows each link
+- The ESG lead as in-app admin (add users as ESG lead or procurement lead, reset passwords, the rest of the admin list): v3.1, its own change; in v3.0 the platform owner does it in the Supabase dashboard
+- A stored supplier score or quadrant, any automatic decision, automatic PFAS flag: revisit after the scoring is validated; also needs the Charter's "no automated scoring" cleared
+- Reading an EcoVadis scorecard to fill the questionnaire: later change
+- Changing or withdrawing a review decision in the tool: the platform owner corrects a mistake in the dashboard
+- Email to procurement when an action is created, or to a supplier about an action; an export button on the dashboard: not in place (no sending domain; the CSV comes from tools/export_dashboard.sql)
+- Magic link, self-service password reset, OAuth or single sign-on: the login upgrade path, delivered in the handover package
 [Rule: deferred and approved items live here, nowhere else. When the spec is revised, review this list: an item now in scope is promoted into Remaining work and removed from here, with a Build decisions line saying so. Nothing here is built without being promoted.]
 
 ## Notes for next session
-Paused on 07 December 2026, after step 2 of the v3.0 change. Resume in this order:
-1. Claude Code: run the Project Governor in Iteration Mode for v3.0 (CLAUDE.md and docs/checks.md, keeping every existing Hard Rule and Supabase rule word for word unless the change needs it, and naming the ones that change; add "procurement checks the EcoVadis links" to the Backlog). Stop for the builder's OK.
-2. Claude Code: propose the build plan for v3.0. Builder: approve it. No code and no database change before that.
-3. Claude Code: build on this branch; the draft pull request carries it.
-4. Builder: open the Deploy Preview and run your checks for this change (say *checks* to get the list).
-Done so far: spec v3.0 confirmed (docs/product-spec.md); dashboard designs in reference/dashboard/; access-matrix.md and user-stories.md full run for v3.0; in-app admin for the ESG lead recorded as v3.1.
 [Rule: the builder writes here between sessions. Claude Code reads these aloud at session start, acts on them, then clears this section.]
