@@ -92,6 +92,7 @@
     if (h) h.appendChild(header(opts, profile, client));
     var f = document.getElementById('ftr');
     if (f) f.appendChild(footer());
+    document.body.classList.add('tc-ready');
   }
 
   // opts: { screen, access, accessPlain, roles: ['esg_lead', ...] or null for any signed-in role, login: true on the log-in page }

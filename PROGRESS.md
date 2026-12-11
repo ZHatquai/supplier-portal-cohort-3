@@ -2,15 +2,15 @@
 
 > Claude Code: read this file at the start of every session, before touching anything. Update it at every save point. Replace content, do not append. History lives in git.
 
-**Session:** 6
-**Last updated:** 09 December 2026
+**Session:** 7
+**Last updated:** 11 December 2026
 **Live URL:** https://supplier-portal-cohort-3.netlify.app/ [Rule: fill in after the first successful deploy]
 **First deploy:** 9 November 2026 [Rule: the date the first pull request was merged with all builder checks passing; a record only]
 **Stage:** login and access rules together [Rule: one of business logic and database / second screen and access design / login and access rules together / deploy and maintain. Decided by what exists, never by a week or version.]
 **Supabase project:** created by the builder on 16 November 2026: "the-corporate-sustainability", ref huahhrvlvkqktvvimylo, URL https://huahhrvlvkqktvvimylo.supabase.co, eu-central-1 (Frankfurt), Free plan [Rule: the only place project existence is recorded]
 
 ## Plan for this session
-Session 6 (09 December 2026), lane: change to v3.0, the dashboard; approved by the builder on 09 December 2026. Order, with a save point after each: 1. migrations (profiles and link trigger, dashboard_role(), review_decisions, procurement_actions, programme_settings, RLS and the matrix policy plan, the four narrow functions), docs/supabase-setup.md updated; 2. builder creates the two logins in the Supabase dashboard; 3. dashboard-config, vendored supabase-js, shared header and CSS, Log in and Change password; 4. ESG lead review screen; 5. Procurement actions screen; 6. About page line; 7. fixtures/dashboard-wave.sql, data checks D22 to D33, refusal half A, verifier; 8. push, draft pull request 9, builder's rows and refusal half B on the Deploy Preview, reviewer. Proves: D4, D7, D16, D17, D22 to D33, S16 to S22, R1, R2 and the supplier-page rows as regression.
+Session 7 (11 December 2026), lane: fix, continuing the v3.0 change on branch claude/amazing-noether-r7hhmg (approved by the builder on 11 December 2026). 1. bring claude/tender-thompson-2427hh onto this branch, new draft pull request replacing pull request 9; 2. fix the flash of the empty dashboard frame before the redirect to log in (S17); 3. record the builder's results and three Backlog items; 4. delete the builder's test decisions and actions; 5. verifier and reviewer; 6. builder re-checks steps 2 and 3 of the list on the new Deploy Preview.
 [Rule: Claude Code opens in plan mode, states the lane, proposes the plan and writes the approved plan here (3 to 8 lines). Replaced each session.]
 
 ## Current state
@@ -24,18 +24,21 @@ Auth (confirmed by the builder on 09 December 2026): Confirm email off, sign-ups
 [Rule: describes what exists and works right now, never what is planned. Completed checklist items are absorbed here in compressed form.]
 
 ## Last session
-Session 6 (07 and 09 December 2026): change to v3.0, the dashboard. 07 December: spec v3.0, dashboard designs, the Access Architect's full run. 09 December: Project Governor in Iteration Mode; the two migrations applied; the builder created and linked the two logins; dashboard-config, the vendored supabase-js, Log in, Change password, the ESG lead review and Procurement actions built; About page at 3.0; fixtures/dashboard-wave.sql; data checks and refusal half A at database level; verifier (four failures, fixed) and reviewer (no blockers). Open: the builder's rows and refusal half B on the Deploy Preview, the Auth settings, and the D27 decision.
+Session 7 (11 December 2026): the builder ran the 22-step list on the Deploy Preview of pull request 9 (S16 to S22, R1 builder half, R2 half B): all pass except a split second of the empty dashboard frame before the redirect to log in, fixed the same day. The builder's test decisions (5) and actions (3) deleted; 28 seed submissions kept. Three requests from the run went to the Backlog. Open: the builder's re-check of the fix, D27 and the reload sentence.
 [Rule: 3 to 5 lines maximum. Replace each session.]
 
 ## Remaining work
 - [ ] Before launch (see Known issues): sign-off owner, A Path link, workbook final for the 2027 cycle
 - [ ] Before the first supplier wave: remove the mock Wave 1 seed (delete block at the end of fixtures/seed-wave1-28.sql, answers first)
 - [ ] Builder: upgrade the Supabase project to Pro in the dashboard before the first supplier wave; Free has no backups and pauses when idle
-- [ ] Builder: log in once as each named person on the Deploy Preview (the two logins exist and are linked to their profiles, checked 09 December 2026) (v3.0 revision)
-- [ ] Push the branch (confirmed); the draft pull request; the builder's rows on the Deploy Preview, logging in as each named person (refusal half B); reviewer passes; ready only when the rows pass (v3.0 revision)
+- [ ] Builder: re-check on the new Deploy Preview that /dashboard/review.html and /dashboard/actions.html without a login go straight to the log-in screen with no empty frame (S17 fix, 11 December 2026)
+- [ ] Builder decisions: D27 (accept the structural evidence or allow a test-only migration) and the sentence "This supplier already has a decision. The screen now shows it."
+- [ ] Verifier and reviewer on this branch after the fix; ready only when the re-check passes
 [Rule: completed items leave this list and are absorbed into Current state. This list only shrinks.]
 
 ## Check results
+11 December 2026, builder, Deploy Preview of pull request 9 (branch at 7bb691a), the 22-step list: steps 1 to 22 PASS (S16, S17, S18, S19, S20, S21, S22, R1 builder half, R2 half B), both named people. Step 3: a split second of the empty review or actions frame (no data) before the redirect to log in; fixed 11 December 2026, Claude Code, local browser: the four dashboard pages stay hidden until the login check ends; review, actions and password pages with no session go straight to log in with nothing shown; a config failure still shows "The dashboard could not be reached. Please try again later." Re-check by the builder pending. Step 10: the builder's decisions were on four EcoVadis suppliers and one questionnaire supplier; the EcoVadis list keeps decided suppliers with their decision, as spec Section 8 says. After the run Claude Code deleted the 5 test decisions and 3 test actions (0 left; 28 submissions and 330 answers kept).
+
 09 December 2026, reviewer, branch at 665d089 (dashboard-config reads SUPABASE_URL and SUPABASE_ANON_KEY): no blockers. Keys: no value in the diff; dashboard-config reads only public names and refuses a secret key; the secret key is read only in submit. Findings: docs/product-spec.md still names the VITE_ variables (the code keeps them as fallbacks, so the spec is still met; the spec contract is updated at the next Governor run); the Build decisions line sat below the section's rule line (moved).
 09 December 2026, verifier, 665d089: D4, D7 PASS; dashboard-config PASS in 12 cases with made-up values (secret key and legacy service_role token refused, no fallback past a refused value, POST 405, http address refused); migrations match the change log; protected files unchanged except permitted edits. The verifier had no database connection, so Claude Code re-ran the database rules the same day through its own connection: RLS on all six tables, 0 anon grants, 0 anon policies, 0 INSERT/UPDATE/DELETE grants to authenticated, 0 DELETE policies, 0 buckets. No migration changed since the database rows passed on 9380ccf. Open: the builder's rows and refusal half B on the Deploy Preview, and the D27 decision.
 9 November 2026, verifier, branch claude/keen-gates-p71k7k: D1 to D7 PASS; S1, S2, S4, S5, S10, S12 PASS; secrets clean; no protected files edited. Findings fixed after the report: the "Ask once" callout is now Linen; the footer line reads "The Corporate, Group Procurement and EHS and Sustainability"; the section labels no longer repeat the headings. Builder rows (S1 to S12 on the Deploy Preview) are still to run. S10 needs real fonts, so check it where Google Fonts loads. Verdict: ready for the builder's checks.
@@ -111,6 +114,8 @@ Reported by the builder on 16 November 2026: all builder checks (S1 to S12 on th
 - v3.0: a decision refused because another one was saved first (23505) reloads the screen and says "This supplier already has a decision. The screen now shows it." (spec Section 9 asks for the reload; the sentence is not in the spec).
 - 09 December 2026: the Netlify site holds SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_DATABASE_URL and SUPABASE_JWT_SECRET (no VITE_ names; the builder reconnected the extension with no prefix). dashboard-config now reads SUPABASE_URL and SUPABASE_ANON_KEY (VITE_ names as fallbacks only) and refuses a value that is a secret key (sb_secret_ or a legacy service_role token); CLAUDE.md Environment Variables and docs/supabase-setup.md section 8 record the real names. SUPABASE_JWT_SECRET is read by no code.
 
+- 11 December 2026: each dashboard page carries one inline style line that keeps the screen hidden until dashboard.js has checked the login (it adds body.tc-ready when it draws the header), so a visitor without a login never sees the empty frame before the redirect.
+
 [Rule: one line per decision made during the build that is not in the spec. Future sessions depend on these to stay consistent.]
 
 
@@ -153,6 +158,9 @@ Reported by the builder on 16 November 2026: all builder checks (S1 to S12 on th
 - Changing or withdrawing a review decision in the tool: the platform owner corrects a mistake in the dashboard
 - Email to procurement when an action is created, or to a supplier about an action; an export button on the dashboard: not in place (no sending domain; the CSV comes from tools/export_dashboard.sql)
 - Magic link, self-service password reset, OAuth or single sign-on: the login upgrade path, delivered in the handover package
+- Builder, 11 December 2026 (from the check run): let the ESG lead take back a decision until procurement marks its action as sent to supplier (today one decision per submission, corrected by the platform owner); a future change
+- Builder, 11 December 2026: take decided EcoVadis suppliers out of the EcoVadis list (today the list keeps every EcoVadis supplier with its decision, as the spec says); a future change
+- Builder, 11 December 2026: a link between the review and actions screens in the dashboard header (today the header holds only what the spec names); a future change
 [Rule: deferred and approved items live here, nowhere else. When the spec is revised, review this list: an item now in scope is promoted into Remaining work and removed from here, with a Build decisions line saying so. Nothing here is built without being promoted.]
 
 ## Notes for next session
