@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wave 1 supplier review, ESG lead, The Corporate</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap">
+<style>
+:root{
+  --tc-ink:#000000;--tc-stone:#B6B09F;--tc-linen:#EAE4D5;--tc-chalk:#F2F2F2;--tc-white:#FFFFFF;--tc-lime:#C8F135;
+  --tc-muted:#5F5A4D; /* darker Stone for readable muted text (Stone fails contrast on Chalk) */
+  --tc-border:rgba(182,176,159,.35);--tc-border-strong:var(--tc-stone);
+  --tc-font-display:'Playfair Display',Georgia,serif;--tc-font-body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --xs:4px;--sm:8px;--md:16px;--lg:24px;--xl:40px;--xxl:64px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--tc-white);color:var(--tc-ink);font-family:var(--tc-font-body);font-weight:300;font-size:15px;line-height:1.6}
+.page{max-width:1180px;margin:0 auto;padding:var(--xl) var(--xl) var(--xxl)}
+.label{font-size:13px;font-weight:400;color:var(--tc-muted)}
+h1,h2{text-wrap:balance}
+h1{font-family:var(--tc-font-display);font-weight:700;font-size:44px;line-height:1.08;letter-spacing:-.01em;margin:var(--md) 0 var(--sm)}
+h2{font-family:var(--tc-font-display);font-weight:400;font-size:24px;line-height:1.2;margin:0 0 var(--xs)}
+.hl{border-bottom:2px solid var(--tc-lime);padding-bottom:2px} /* Lime use 1 of 2 */
+.top{display:flex;justify-content:space-between;align-items:center;gap:var(--md);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px}
+.logo .box{width:32px;height:32px;background:#000;color:var(--tc-chalk);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:17px}
+.logo .word{font-weight:300;letter-spacing:.12em;font-size:14px}
+.access{background:#000;color:var(--tc-chalk);font-size:12px;font-weight:500;padding:6px 12px}
+.lede{max-width:64ch;color:var(--tc-muted);margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:var(--xl);margin-top:var(--xl)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--xl);margin-top:var(--xl)}
+section{min-width:0}
+.panel{background:var(--tc-white);border:.5px solid var(--tc-border-strong);padding:var(--lg)}
+.rule{font-size:13px;line-height:1.55;color:var(--tc-muted);margin:var(--xs) 0 var(--md);max-width:72ch}
+/* queue */
+.q{border-top:1px solid #000}
+.qrow{border-bottom:.5px solid var(--tc-stone)}
+.qrow > summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:var(--md);padding:var(--md) var(--xs);align-items:start}
+.qrow > summary::-webkit-details-marker{display:none}
+.qrow > summary:hover{background:var(--tc-chalk)}
+.qrow > summary:focus-visible{outline:2px solid #000;outline-offset:-2px}
+.num{font-weight:500;font-size:13px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border:1px solid #000}
+.num.act{background:#000;color:var(--tc-chalk)}
+.name{font-weight:500}
+.meta{font-size:12px;color:var(--tc-muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:11px;letter-spacing:.06em;border:.5px solid #000;padding:2px 8px}
+.chip.na{border-style:dashed;border-color:var(--tc-muted);color:var(--tc-muted)}
+.right{text-align:right;white-space:nowrap}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
+.tally{display:grid;grid-template-columns:auto auto;gap:6px 10px;align-items:center;justify-content:end;margin-top:var(--sm);font-size:12px;color:var(--tc-muted)}
+.sq{display:inline-flex;gap:3px}
+.t{display:inline-block;width:12px;height:12px;border:1.25px solid #000;background:#fff}
+.t.y{background:#000}
+.t.na{border:1.25px dashed var(--tc-muted)}
+.tkey{display:flex;flex-wrap:wrap;gap:var(--md);font-size:12px;color:var(--tc-muted);margin:0 0 var(--md)}
+.tkey span{display:inline-flex;align-items:center;gap:6px}
+.mk{display:inline-block;width:10px;height:10px;border:1.5px solid #000}
+.mk.act{background:#000}.mk.rev{background:transparent}.mk.dev{background:var(--tc-stone);border-color:var(--tc-stone)}.mk.keep{background:var(--tc-linen);border-color:var(--tc-muted)}
+.detail{padding:4px 4px var(--lg) 48px}
+.follow{display:grid;gap:10px;margin:var(--sm) 0 var(--md)}
+.fu{border-left:1px solid #000;padding-left:12px}
+.fu .k{font-size:12px;font-weight:500}
+.na-text{color:var(--tc-muted);font-style:italic}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:var(--md) 0}
+.btn{font-family:var(--tc-font-body);font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;border-radius:0;padding:9px 16px;cursor:not-allowed;background:transparent;color:#000;border:.5px solid #000}
+.btn.primary{background:#000;color:var(--tc-chalk)}
+.design{font-size:12px;color:var(--tc-muted)}
+details.all summary{cursor:pointer;font-size:13px;font-weight:500;padding:6px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:12px;font-weight:500;color:var(--tc-muted);text-align:left;padding:8px 10px;border-bottom:.5px solid var(--tc-stone)}
+td{padding:7px 10px;border-bottom:.5px solid var(--tc-border);vertical-align:top}
+tr:nth-child(even) td{background:var(--tc-chalk)}
+td.id{font-weight:500;white-space:nowrap}
+.ev{display:block;font-size:12px;color:var(--tc-muted)}
+/* strip */
+.stat{margin-bottom:var(--xl)}
+.stat:first-child h2{margin-top:0}
+.mxp .ring{display:none}
+.mxp.on .ring{display:inline}
+.big{font-family:var(--tc-font-display);font-size:40px;font-weight:700;line-height:1}
+.big small{font-family:var(--tc-font-body);font-size:15px;font-weight:300;color:var(--tc-muted)}
+svg text{font-family:var(--tc-font-body)}
+.legend{display:flex;flex-wrap:wrap;gap:var(--md);font-size:12px;color:var(--tc-muted);margin-top:var(--sm)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:12px;height:12px}
+.qlabel{background:#000;color:var(--tc-lime);font-size:12px;font-weight:500;padding:3px 8px} /* Lime use 2 of 2 */
+.eco td a{color:#000}
+.eco{overflow-x:auto}
+footer{margin-top:var(--xxl);border-top:1px solid var(--tc-stone);padding-top:var(--lg);font-size:13px;color:var(--tc-muted);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--lg)}
+footer h3{font-size:13px;font-weight:500;color:#000;margin:0 0 var(--sm)}
+footer ul{margin:0;padding-left:18px}
+a{color:#000}
+@media(max-width:900px){.grid,.grid2,footer{grid-template-columns:1fr}.page{padding:var(--lg) var(--md)}h1{font-size:32px}}
+@media print{.btns{display:none}details{open:true}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div class="logo"><div class="box">C</div><div class="word">THE CORPORATE</div></div>
+    <div class="access" title="This file holds every questionnaire supplier's answers. Do not forward it.">ESG lead only. Contains supplier answers.</div>
+  </div>
+  <p class="label" style="margin-top:var(--xl)">Wave 1 supplier review, data exported <span id="latest"></span></p>
+  <h1 id="message"></h1>
+  <p class="lede" id="lede"></p>
+
+  <div class="grid">
+    <section>
+      <h2 id="qTitle"></h2>
+      <p class="rule">Questionnaire suppliers in Act now or Review, most exposed first. Open a row to see that supplier's own answers and decide. Every row is still to decide. Max 10 rows.</p>
+      <div class="tkey"><span><i class="t y"></i>Yes</span><span><i class="t"></i>No</span><span><i class="t na"></i>Not answered</span><span>Exposure: S3-2, S4-2, S6-1. Managed: S2-4, S7-1, S7-2, S7-4, S2-3.</span></div>
+      <div class="q" id="queue"></div>
+    </section>
+    <aside>
+      <div class="stat">
+        <h2 id="subTitle"></h2>
+        <div id="subChart"></div>
+        <div class="legend">
+          <span><i class="sw" style="background:#000"></i>Questionnaire <b id="nForm"></b></span>
+          <span><i class="sw" style="background:var(--tc-stone)"></i>EcoVadis <b id="nEco"></b></span>
+          <span><i class="sw" style="background:var(--tc-white);border:.5px dashed var(--tc-muted)"></i>Pending <b id="nPend"></b></span>
+        </div>
+      </div>
+      <div class="stat">
+        <h2 id="flagTitle"></h2>
+        <p class="rule">Flag = Yes on the question. Base: 11 questionnaire suppliers. One supplier can carry several flags.</p>
+        <div id="flagChart"></div>
+        <div class="legend">
+          <span><i class="sw" style="background:#000"></i>In Act now</span>
+          <span><i class="sw" style="background:var(--tc-stone)"></i>Other quadrants</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="grid2">
+    <section>
+      <h2 id="mxTitle"></h2>
+      <p class="rule">Exposure: 1 point per Yes on S3-2 PFAS, S4-2 water stress, S6-1 protected area. Exposed = 1 or more.<br>
+      Management: 1 point per Yes on S2-4, S7-1, S7-2, S7-4, plus 1 if S2-3 gives a number. Managed = 3 or more of 5.<br>
+      A blank answer is not answered and earns no point. Thresholds are a choice for Wave 1. Numbers match the queue; opening a queue row rings its point here.</p>
+      <div id="matrix"></div>
+      <div class="legend">
+        <span><i class="mk act"></i>Act now</span><span><i class="mk rev"></i>Review</span><span><i class="mk dev"></i>Develop</span><span><i class="mk keep"></i>Keep</span>
+      </div>
+      <p class="meta" id="mxNote" style="margin-top:var(--md)"></p>
+    </section>
+    <section>
+      <h2 id="ecoTitle"></h2>
+      <p class="rule">Listed, not scored. An EcoVadis scorecard is a different method and does not go on the matrix.</p>
+      <div class="eco"><table id="ecoTable"><thead><tr><th>Supplier</th><th>Contact</th><th>Received</th><th>Scorecard</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </div>
+
+  <footer>
+    <div>
+      <h3>Source</h3>
+      Supplier portal (Supabase) export: <code>submissions</code> and <code>submission_answers</code>, joined on <code>submission_answers.submission_id = submissions.id</code>. Status "received" only. Latest record <span id="latest2"></span>.
+    </div>
+    <div>
+      <h3>Not in the data</h3>
+      <ul>
+        <li>50 invited and the target of 43 come from the brief, not the export.</li>
+        <li>Question wording is not in the export. Answers show their id.</li>
+        <li>No decision status is stored yet. Every row is "to decide".</li>
+        <li>S1-4 is blank for all 11 questionnaire suppliers.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Design only</h3>
+      Decision buttons are drawn, not wired. Nothing is saved. Wiring needs login and database rules. Procurement sees actions on its own screen (procurement-actions.html), never these answers. Pending suppliers are left out.
+    </div>
+  </footer>
+</div>
+<script id="data" type="application/json">{"invited": 50, "target": 43, "ecovadis": [{"name": "Advanced Logistics Co. Ltd.", "contact": "Malee Wong", "email": "malee.wong.advancedlogistics@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0063", "date": "2026-06-09"}, {"name": "Global Components Co. Ltd.", "contact": "Wei Liu", "email": "wei.liu.globalcomponents@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0457", "date": "2026-06-03"}, {"name": "Alpha Components Co. Ltd.", "contact": "Wei Wu", "email": "wei.wu.alphacomponents@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0175", "date": "2026-06-04"}, {"name": "Advanced Dynamics Pvt. Ltd.", "contact": "Sneha Sharma", "email": "sneha.sharma.advanceddynamics@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0363", "date": "2026-06-05"}, {"name": "Omni Materials Co. Ltd.", "contact": "Lan Tran", "email": "lan.tran.omnimaterials@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0065", "date": "2026-06-05"}, {"name": "Nova Power PT", "contact": "Sari Kusuma", "email": "sari.kusuma.novapower@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0123", "date": "2026-06-04"}, {"name": "Pinnacle Chemicals Sdn. Bhd.", "contact": "Siti Tan", "email": "siti.tan.pinnaclechemicals@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0179", "date": "2026-06-13"}, {"name": "Electro Power Sdn. Bhd.", "contact": "Ahmad Tan", "email": "ahmad.tan.electropower@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0442", "date": "2026-06-10"}, {"name": "Prime Precision Pvt. Ltd.", "contact": "Sneha Patel", "email": "sneha.patel.primeprecision@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0040", "date": "2026-06-07"}, {"name": "Global Logistics Pvt. Ltd.", "contact": "Priya Sharma", "email": "priya.sharma.globallogistics@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0326", "date": "2026-06-06"}, {"name": "Nexus Components s.r.o.", "contact": "Jan Novak", "email": "jan.novak.nexuscomponents@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0470", "date": "2026-06-12"}, {"name": "Strata Power Co. Ltd.", "contact": "Tuan Pham", "email": "tuan.pham.stratapower@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0166", "date": "2026-06-01"}, {"name": "Strata Components S.A. de C.V.", "contact": "Maria Lopez", "email": "maria.lopez.stratacomponents@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0456", "date": "2026-06-11"}, {"name": "Advanced Logistics Sp. z o.o.", "contact": "Anna Kowalski", "email": "anna.kowalski.advancedlogistics@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0321", "date": "2026-06-03"}, {"name": "Global Precision Co. Ltd.", "contact": "Tuan Tran", "email": "tuan.tran.globalprecision@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0189", "date": "2026-06-02"}, {"name": "Beta Power S.A. de C.V.", "contact": "Alejandro Garcia", "email": "alejandro.garcia.betapower@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0307", "date": "2026-06-06"}, {"name": "Advanced Materials S.A.", "contact": "Matias Diaz", "email": "matias.diaz.advancedmaterials@example.com", "link": "https://ecovadis.example.com/scorecard/TC-SUP-0460", "date": "2026-06-09"}], "form": [{"id": "1041d63b-6a97-49c9-95d6-d75e86eacbc0", "name": "Nexus Chemicals GmbH", "country": "Germany", "contact": "Michael Muller", "title": "ESG Coordinator", "email": "michael.muller.nexuschemicals@example.com", "date": "2026-06-16", "answers": {"S1-1": {"r": "Nexus Chemicals GmbH, Germany", "e": ""}, "S1-2": {"r": "Michael Muller, ESG Coordinator, michael.muller.nexuschemicals@example.com", "e": ""}, "S1-3": {"r": "No — Will Complete Questionnaire", "e": ""}, "S1-4": {"r": "", "e": ""}, "S2-1": {"r": "15870", "e": "Internal estimate"}, "S2-2": {"r": "29114", "e": ""}, "S2-3": {"r": "", "e": ""}, "S2-4": {"r": "No", "e": ""}, "S2-5": {"r": "Energy efficiency audit planned for 2027. No quantified projects yet.", "e": ""}, "S2-6": {"r": "No dedicated sustainability budget or headcount. Awaiting customer requirements before committing capex.", "e": ""}, "S3-1": {"r": "0", "e": ""}, "S3-2": {"r": "No", "e": ""}, "S3-3": {"r": "", "e": ""}, "S3-4": {"r": "Discharge to municipal system under local permit. No additional on-site treatment.", "e": ""}, "S4-1": {"r": "650208", "e": "Municipal + groundwater"}, "S4-2": {"r": "No", "e": ""}, "S4-3": {"r": "None implemented. Intensity not tracked at unit level.", "e": ""}, "S4-4": {"r": "", "e": ""}, "S5-1": {"r": "4748", "e": "Breakdown: landfill 1656, recycled 1488, energy recovery 475, hazardous 233."}, "S5-2": {"r": "7", "e": ""}, "S5-3": {"r": "No specific circularity measures for supplied components at this time.", "e": ""}, "S5-4": {"r": "Waste segregated per legal requirements; majority of residual waste to landfill. No ZWTL target.", "e": ""}, "S6-1": {"r": "No", "e": ""}, "S6-2": {"r": "None.", "e": ""}, "S6-3": {"r": "No. No assessment planned.", "e": ""}, "S7-1": {"r": "No", "e": ""}, "S7-2": {"r": "No", "e": ""}, "S7-3": {"r": "Workers may raise issues with supervisors. No formal count kept.", "e": ""}, "S7-4": {"r": "No", "e": ""}, "S7-5": {"r": "Code of conduct available on request; compliance monitored informally. No third-party audits in the last 24 months.", "e": ""}}}, {"id": "1712138a-c8a6-47e6-97db-7617baf11f84", "name": "Alpha Materials S.A. de C.V.", "country": "Mexico", "contact": "Alejandro Garcia", "title": "ESG Coordinator", "email": "alejandro.garcia.alphamaterials@example.com", "date": "2026-06-17", "answers": {"S1-1": {"r": "Alpha Materials S.A. de C.V., Mexico", "e": ""}, "S1-2": {"r": "Alejandro Garcia, ESG Coordinator, alejandro.garcia.alphamaterials@example.com", "e": ""}, "S1-3": {"r": "No — Will Complete Questionnaire", "e": ""}, "S1-4": {"r": "", "e": ""}, "S2-1": {"r": "34706", "e": "Internal estimate"}, "S2-2": {"r": "20820", "e": ""}, "S2-3": {"r": "140703", "e": "Cat 1,4 only"}, "S2-4": {"r": "No", "e": ""}, "S2-5": {"r": "Energy efficiency audit planned for 2027. No quantified projects yet.", "e": ""}, "S2-6": {"r": "No dedicated sustainability budget or headcount. Awaiting customer requirements before committing capex.", "e": ""}, "S3-1": {"r": "0", "e": ""}, "S3-2": {"r": "No", "e": ""}, "S3-3": {"r": "", "e": ""}, "S3-4": {"r": "Discharge to municipal system under local permit. No additional on-site treatment.", "e": ""}, "S4-1": {"r": "171778", "e": "Groundwater"}, "S4-2": {"r": "Yes", "e": ""}, "S4-3": {"r": "None implemented. Intensity not tracked at unit level.", "e": ""}, "S4-4": {"r": "Under development, due 2027.", "e": ""}, "S5-1": {"r": "", "e": ""}, "S5-2": {"r": "4", "e": ""}, "S5-3": {"r": "No specific circularity measures for supplied components at this time.", "e": ""}, "S5-4": {"r": "Waste segregated per legal requirements; majority of residual waste to landfill. No ZWTL target.", "e": ""}, "S6-1": {"r": "No", "e": ""}, "S6-2": {"r": "None.", "e": ""}, "S6-3": {"r": "No. No assessment planned.", "e": ""}, "S7-1": {"r": "No", "e": ""}, "S7-2": {"r": "No", "e": ""}, "S7-3": {"r": "Workers may raise issues with supervisors. No formal count kept.", "e": ""}, "S7-4": {"r": "No", "e": ""}, "S7-5": {"r": "Code of conduct available on request; compliance monitored informally. No third-party audits in the last 24 months.", "e": ""}}}, {"id": "1e08ddaa-8e12-4dce-9be8-3f9268f86caa", "name": "Beta Chemicals Co. Ltd.", "country": "Taiwan", "contact": "Chien Lin", "title": "ESG Coordinator", "email": "chien.lin.betachemicals@example.com", "date": "2026-07-05", "answers": {"S1-1": {"r": "Beta Chemicals Co. Ltd., Taiwan", "e": ""}, "S1-2": {"r": "Chien Lin, ESG Coordinator, chien.lin.betachemicals@example.com", "e": ""}, "S1-3": {"r": "No — Will Complete Questionnaire", "e": ""}, "S1-4": {"r": "", "e": ""}, "S2-1": {"r": "46310", "e": "Internal estimate"}, "S2-2": {"r": "30855", "e": ""}, "S2-3": {"r": "223919", "e": "Cat 1,4 only"}, "S2-4": {"r": "No", "e": ""}, "S2-5": {"r": "Energy efficiency audit planned for 2027. No quantified projects yet.", "e": ""}, "S2-6": {"r": "No dedicated sustainability budget or headcount. Awaiting customer requirements before committing capex.", "e": ""}, "S3-1": {"r": "0", "e": ""}, "S3-2": {"r": "No", "e": ""}, "S3-3": {"r": "", "e": ""}, "S3-4": {"r": "Discharge to municipal system under local permit. No additional on-site treatment.", "e": ""}, "S4-1": {"r": "647852", "e": "Municipal"}, "S4-2": {"r": "No", "e": ""}, "S4-3": {"r": "None implemented. Intensity not tracked at unit level.", "e": ""}, "S4-4": {"r": "", "e": ""}, "S5-1": {"r": "", "e": ""}, "S5-2": {"r": "7", "e": ""}, "S5-3": {"r": "No specific circularity measures for supplied components at this time.", "e": ""}, "S5-4": {"r": "Waste segregated per legal requirements; majority of residual waste to landfill. No ZWTL target.", "e": ""}, "S6-1": {"r": "Yes", "e": ""}, "S6-2": {"r": "None.", "e": ""}, "S6-3": {"r": "No. No assessment planned.", "e": ""}, "S7-1": {"r": "No", "e": ""}, "S7-2": {"r": "No", "e": ""}, "S7-3": {"r": "Workers may raise issues with supervisors. No formal count kept.", "e": ""}, "S7-4": {"r": "No", "e": ""}, "S7-5": {"r": "Code of conduct available on request; compliance monitored informally. No third-party audits in the last 24 months.", "e": ""}}}, {"id": "2734fc3a-05aa-4c0e-b780-65474fc5f1a6", "name": "Global Power Pvt. Ltd.", "country": "India", "contact": "Sneha Singh", "title": "ESG Coordinator", "email": "sneha.singh.globalpower@example.com", "date": "2026-07-05", "answers": {"S1-1": {"r": "Global Power Pvt. Ltd., India", "e": ""}, "S1-2": {"r": "Sneha Singh, ESG Coordinator, sneha.singh.globalpower@example.com", "e": ""}, "S1-3": {"r": "No — Will Complete Questionnaire", "e": ""}, "S1-4": {"r": "", "e": ""}, "S2-1": {"r": "94506", "e": "Internal estimate"}, "S2-2": {"r": "106929", "e": ""}, "S2-3": {"r": "", "e": ""}, "S2-4": {"r": "No", "e": ""}, "S2-5": {"r": "Energy efficiency audit planned for 2027. No quantified projects yet.", "e": ""}, "S2-6": {"r": "No dedicated sustainability budget or headcount. Awaiting customer requirements before committing capex.", "e": ""}, "S3-1": {"r": "12400", "e": ""}, "S3-2": {"r": "Yes", "e": ""}, "S3-3": {"r": "", "e": ""}, "S3-4": {"r": "Discharge to municipal system under local permit. No additional on-site treatment.", "e": ""}, "S4-1": {"r": "569101", "e": "Municipal + groundwater"}, "S4-2": {"r": "Yes", "e": ""}, "S4-3": {"r": "None implemented. Intensity not tracked at unit level.", "e": ""}, "S4-4": {"r": "Under development, due 2027.", "e": ""}, "S5-1": {"r": "4280", "e": "Breakdown: landfill 809, recycled 2735, energy recovery 428, hazardous 243."}, "S5-2": {"r": "4", "e": ""}, "S5-3": {"r": "No specific circularity measures for supplied components at this time.", "e": ""}, "S5-4": {"r": "Waste segregated per legal requirements; majority of residual waste to landfill. No ZWTL target.", "e": ""}, "S6-1": {"r": "No", "e": ""}, "S6-2": {"r": "None.", "e": ""}, "S6-3": {"r": "No. No assessment planned.", "e": ""}, "S7-1": {"r": "No", "e": ""}, "S7-2": {"r": "No", "e": ""}, "S7-3": {"r": "Workers may raise issues with supervisors. No formal count kept.", "e": ""}, "S7-4": {"r": "No", "e": ""}, "S7-5": {"r": "Code of conduct available on request; compliance monitored informally. No third-party audits in the last 24 months.", "e": ""}}}, {"id": "2acf39ba-4ccb-47d2-be6b-2e80a0ab2982", "name": "Pinnacle Power Co. Ltd.", "country": "Vietnam", "contact": "Tuan Nguyen", "title": "ESG Coordinator", "email": "tuan.nguyen.pinnaclepower@example.com", "date": "2026-06-28", "answers": {"S1-1": {"r": "Pinnacle Power Co. Ltd., Vietnam", "e": ""}, "S1-2": {"r": "Tuan Nguyen, ESG Coordinator, tuan.nguyen.pinnaclepower@example.com", "e": ""}, "S1-3": {"r": "No — Will Complete Questionnaire", "e": ""}, "S1-4": {"r": "", "e": ""}, "S2-1": {"r": "43118", "e": "Third-party verified"}, "S2-2": {"r": "65186", "e": ""}, "S2-3": {"r": "599259", "e": "Cat 1,3,4,5,6,7"}, "S2-4": {"r": "No", "e": ""}, "S2-5": {"r": "1) On-site solar feasibility study underway (28% renewable share today). 2) Compressed air leak programme, est. 400 tCO2e/yr. 3) LED retrofit completed 2025.", "e": ""}, "S2-6": {"r": "Capex competition with capacity expansion; limited access to green financing; renewable tariffs not yet available at our grid location.", "e": ""}, "S3-1": {"r": "373", "e": ""}, "S3-2": {"r": "No", "e": ""}, "S3-3": {"r": "", "e": ""}, "S3-4": {"r": "Primary treatment on site, discharge to municipal treatment under permit. Quarterly third-party sampling for heavy metals and COD.", "e": ""}, "S4-1": {"r": "158031", "e": "Groundwater"}, "S4-2": {"r": "No", "e": ""}, "S4-3": {"r": "Cooling tower blowdown recovery installed 2025. Intensity roughly flat over three years; metering upgraded in 2024.", "e": ""}, "S4-4": {"r": "", "e": ""}, "S5-1": {"r": "2803", "e": "Breakdown: landfill 701, recycled 1432, energy recovery 280, hazardous 203."}, "S5-2": {"r": "23", "e": ""}, "S5-3": {"r": "Increasing PCR share in housings; regrind of internal scrap into non-cosmetic parts.", "e": ""}, "S5-4": {"r": "Diversion around 70%. Main streams: mixed plastics and packaging to recycling; hazardous sludge to licensed treatment. Evaluating waste-to-energy for residuals.", "e": ""}, "S6-1": {"r": "Yes", "e": ""}, "S6-2": {"r": "Landscaping with native species; light curfew on non-production areas.", "e": ""}, "S6-3": {"r": "No. Target date: Q4 2027.", "e": ""}, "S7-1": {"r": "Yes", "e": ""}, "S7-2": {"r": "Yes", "e": ""}, "S7-3": {"r": "Suggestion boxes and HR open-door process. 3 grievances filed, 3 resolved in the last 12 months.", "e": ""}, "S7-4": {"r": "No", "e": ""}, "S7-5": {"r": "Code of conduct signed by key suppliers at onboarding; 2 third-party audits in the last 24 months.", "e": ""}}}, {"id": "3c11c753-7ce7-4f36-aba2-914faa9d0a9d", "name": "Tech Precision Co. Ltd.", "country": "China", "contact": "Jing Li", "title": "ESG Coordinator", "email": "jing.li.techprecision@example.com", "date": "2026-06-20", "answers": {"S1-1": {"r": "Tech Precision Co. Ltd., China", "e": ""}, "S1-2": {"r": "Jing Li, ESG Coordinator, jing.li.techprecision@example.com", "e": ""}, "S1-3": {"r": "No — Will Complete Questionnaire", "e": ""}, "S1-4": {"r": "", "e": ""}, "S2-1": {"r": "68396", "e": "ISO 14064-3 limited assurance"}, "S2-2": {"r": "42404", "e": ""}, "S2-3": {"r": "516699", "e": "Cat 1,3,4,5,6,7"}, "S2-4": {"r": "No", "e": ""}, "S2-5": {"r": "1) On-site solar feasibility study underway (69% renewable share today). 2) Compressed air leak programme, est. 400 tCO2e/yr. 3) LED retrofit completed 2025.", "e": ""}, "S2-6": {"r": "Capex competition with capacity expansion; limited access to green financing; renewable tariffs not yet available at our grid location.", "e": ""}, "S3-1": {"r": "722", "e": ""}, "S3-2": {"r": "No", "e": ""}, "S3-3": {"r": "", "e": ""}, "S3-4": {"r": "Primary treatment on site, discharge to municipal treatment under permit. Quarterly third-party sampling for heavy metals and COD.", "e": ""}, "S4-1": {"r": "617345", "e": "Municipal + groundwater"}, "S4-2": {"r": "Yes", "e": ""}, "S4-3": {"r": "Cooling tower blowdown recovery installed 2025. Intensity roughly flat over three years; metering upgraded in 2024.", "e": ""}, "S4-4": {"r": "Under development, due 2027.", "e": ""}, "S5-1": {"r": "5307", "e": "Breakdown: landfill 1515, recycled 3015, energy recovery 531, hazardous 487."}, "S5-2": {"r": "23", "e": ""}, "S5-3": {"r": "Increasing PCR share in housings; regrind of internal scrap into non-cosmetic parts.", "e": ""}, "S5-4": {"r": "Diversion around 70%. Main streams: mixed plastics and packaging to recycling; hazardous sludge to licensed treatment. Evaluating waste-to-energy for residuals.", "e": ""}, "S6-1": {"r": "No", "e": ""}, "S6-2": {"r": "Landscaping with native species; light curfew on non-production areas.", "e": ""}, "S6-3": {"r": "No. Target date: Q4 2027.", "e": ""}, "S7-1": {"r": "No", "e": ""}, "S7-2": {"r": "Yes", "e": ""}, "S7-3": {"r": "Suggestion boxes and HR open-door process. 3 grievances filed, 3 resolved in the last 12 months.", "e": ""}, "S7-4": {"r": "No", "e": ""}, "S7-5": {"r": "Code of conduct signed by key suppliers at onboarding; 2 third-party audits in the last 24 months.", "e": ""}}}, {"id": "607a321f-563b-4fb6-aa89-b6b5be2760cf", "name": "Advanced Precision s.r.o.", "country": "Czechia", "contact": "Petra Dvorak", "title": "ESG Coordinator", "email": "petra.dvorak.advancedprecision@example.com", "date": "2026-06-11", "answers": {"S1-1": {"r": "Advanced Precision s.r.o., Czechia", "e": ""}, "S1-2": {"r": "Petra Dvorak, ESG Coordinator, petra.dvorak.advancedprecision@example.com", "e": ""}, "S1-3": {"r": "No — Will Complete Questionnaire", "e": ""}, "S1-4": {"r": "", "e": ""}, "S2-1": {"r": "95370", "e": "ISO 14064-3 limited assurance"}, "S2-2": {"r": "85811", "e": ""}, "S2-3": {"r": "1064408", "e": "Cat 1,3,4,5,6,7"}, "S2-4": {"r": "Yes", "e": ""}, "S2-5": {"r": "1) On-site solar feasibility study underway (83% renewable share today). 2) Compressed air leak programme, est. 400 tCO2e/yr. 3) LED retrofit completed 2025.", "e": ""}, "S2-6": {"r": "Capex competition with capacity expansion; limited access to green financing; renewable tariffs not yet available at our grid location.", "e": ""}, "S3-1": {"r": "0", "e": ""}, "S3-2": {"r": "No", "e": ""}, "S3-3": {"r": "", "e": ""}, "S3-4": {"r": "Primary treatment on site, discharge to municipal treatment under permit. Quarterly third-party sampling for heavy metals and COD.", "e": ""}, "S4-1": {"r": "425624", "e": "Groundwater"}, "S4-2": {"r": "No", "e": ""}, "S4-3": {"r": "Cooling tower blowdown recovery installed 2025. Intensity roughly flat over three years; metering upgraded in 2024.", "e": ""}, "S4-4": {"r": "", "e": ""}, "S5-1": {"r": "7330", "e": "Breakdown: landfill 413, recycled 2510, energy recovery 733, hazardous 797."}, "S5-2": {"r": "21", "e": ""}, "S5-3": {"r": "Increasing PCR share in housings; regrind of internal scrap into non-cosmetic parts.", "e": ""}, "S5-4": {"r": "Diversion around 70%. Main streams: mixed plastics and packaging to recycling; hazardous sludge to licensed treatment. Evaluating waste-to-energy for residuals.", "e": ""}, "S6-1": {"r": "Yes", "e": ""}, "S6-2": {"r": "Landscaping with native species; light curfew on non-production areas.", "e": ""}, "S6-3": {"r": "No. Target date: Q4 2027.", "e": ""}, "S7-1": {"r": "Yes", "e": ""}, "S7-2": {"r": "Yes", "e": ""}, "S7-3": {"r": "Suggestion boxes and HR open-door process. 3 grievances filed, 3 resolved in the last 12 months.", "e": ""}, "S7-4": {"r": "No", "e": ""}, "S7-5": {"r": "Code of conduct signed by key suppliers at onboarding; 2 third-party audits in the last 24 months.", "e": ""}}}, {"id": "72a4d1eb-00f2-47a0-9264-e4d88b99c2c7", "name": "Electro Components Co. Ltd.", "country": "Taiwan", "contact": "Wei Huang", "title": "ESG Coordinator", "email": "wei.huang.electrocomponents@example.com", "date": "2026-07-04", "answers": {"S1-1": {"r": "Electro Components Co. Ltd., Taiwan", "e": ""}, "S1-2": {"r": "Wei Huang, ESG Coordinator, wei.huang.electrocomponents@example.com", "e": ""}, "S1-3": {"r": "No — Will Complete Questionnaire", "e": ""}, "S1-4": {"r": "", "e": ""}, "S2-1": {"r": "29093", "e": "Third-party verified"}, "S2-2": {"r": "44988", "e": ""}, "S2-3": {"r": "", "e": ""}, "S2-4": {"r": "Yes", "e": ""}, "S2-5": {"r": "1) On-site solar feasibility study underway (25% renewable share today). 2) Compressed air leak programme, est. 400 tCO2e/yr. 3) LED retrofit completed 2025.", "e": ""}, "S2-6": {"r": "Capex competition with capacity expansion; limited access to green financing; renewable tariffs not yet available at our grid location.", "e": ""}, "S3-1": {"r": "31771", "e": ""}, "S3-2": {"r": "Yes", "e": ""}, "S3-3": {"r": "Alternatives under evaluation with coating supplier; no validated substitute yet. Target phase-out: 2029.", "e": ""}, "S3-4": {"r": "Primary treatment on site, discharge to municipal treatment under permit. Quarterly third-party sampling for heavy metals and COD.", "e": ""}, "S4-1": {"r": "524553", "e": "Groundwater"}, "S4-2": {"r": "No", "e": ""}, "S4-3": {"r": "Cooling tower blowdown recovery installed 2025. Intensity roughly flat over three years; metering upgraded in 2024.", "e": ""}, "S4-4": {"r": "", "e": ""}, "S5-1": {"r": "5069", "e": "Breakdown: landfill 2089, recycled 2336, energy recovery 507, hazardous 204."}, "S5-2": {"r": "20", "e": ""}, "S5-3": {"r": "Increasing PCR share in housings; regrind of internal scrap into non-cosmetic parts.", "e": ""}, "S5-4": {"r": "Diversion around 70%. Main streams: mixed plastics and packaging to recycling; hazardous sludge to licensed treatment. Evaluating waste-to-energy for residuals.", "e": ""}, "S6-1": {"r": "No", "e": ""}, "S6-2": {"r": "Landscaping with native species; light curfew on non-production areas.", "e": ""}, "S6-3": {"r": "No. Target date: Q4 2027.", "e": ""}, "S7-1": {"r": "No", "e": ""}, "S7-2": {"r": "No", "e": ""}, "S7-3": {"r": "Suggestion boxes and HR open-door process. 3 grievances filed, 3 resolved in the last 12 months.", "e": ""}, "S7-4": {"r": "No", "e": ""}, "S7-5": {"r": "Code of conduct signed by key suppliers at onboarding; 2 third-party audits in the last 24 months.", "e": ""}}}, {"id": "a5f83550-005c-41df-9c93-2a849ce84801", "name": "Global Materials Pvt. Ltd.", "country": "India", "contact": "Sneha Singh", "title": "ESG Coordinator", "email": "sneha.singh.globalmaterials@example.com", "date": "2026-06-20", "answers": {"S1-1": {"r": "Global Materials Pvt. Ltd., India", "e": ""}, "S1-2": {"r": "Sneha Singh, ESG Coordinator, sneha.singh.globalmaterials@example.com", "e": ""}, "S1-3": {"r": "No — Will Complete Questionnaire", "e": ""}, "S1-4": {"r": "", "e": ""}, "S2-1": {"r": "20188", "e": "Internal calculation, GHG Protocol"}, "S2-2": {"r": "11584", "e": ""}, "S2-3": {"r": "157004", "e": "Cat 1,3,4,5,6,7"}, "S2-4": {"r": "No", "e": ""}, "S2-5": {"r": "1) On-site solar feasibility study underway (21% renewable share today). 2) Compressed air leak programme, est. 400 tCO2e/yr. 3) LED retrofit completed 2025.", "e": ""}, "S2-6": {"r": "Capex competition with capacity expansion; limited access to green financing; renewable tariffs not yet available at our grid location.", "e": ""}, "S3-1": {"r": "40350", "e": ""}, "S3-2": {"r": "No", "e": ""}, "S3-3": {"r": "", "e": ""}, "S3-4": {"r": "Primary treatment on site, discharge to municipal treatment under permit. Quarterly third-party sampling for heavy metals and COD.", "e": ""}, "S4-1": {"r": "82964", "e": "Municipal"}, "S4-2": {"r": "No", "e": ""}, "S4-3": {"r": "Cooling tower blowdown recovery installed 2025. Intensity roughly flat over three years; metering upgraded in 2024.", "e": ""}, "S4-4": {"r": "", "e": ""}, "S5-1": {"r": "322", "e": "Breakdown: landfill 81, recycled 202, energy recovery 32, hazardous 29."}, "S5-2": {"r": "22", "e": ""}, "S5-3": {"r": "Increasing PCR share in housings; regrind of internal scrap into non-cosmetic parts.", "e": ""}, "S5-4": {"r": "Diversion around 70%. Main streams: mixed plastics and packaging to recycling; hazardous sludge to licensed treatment. Evaluating waste-to-energy for residuals.", "e": ""}, "S6-1": {"r": "No", "e": ""}, "S6-2": {"r": "Landscaping with native species; light curfew on non-production areas.", "e": ""}, "S6-3": {"r": "No. Target date: Q4 2027.", "e": ""}, "S7-1": {"r": "Yes", "e": ""}, "S7-2": {"r": "Yes", "e": ""}, "S7-3": {"r": "Suggestion boxes and HR open-door process. 3 grievances filed, 3 resolved in the last 12 months.", "e": ""}, "S7-4": {"r": "Yes", "e": ""}, "S7-5": {"r": "Code of conduct signed by key suppliers at onboarding; 2 third-party audits in the last 24 months.", "e": ""}}}, {"id": "bcf3b126-e05a-45f5-8760-5d134e17fc7f", "name": "Quantum Materials Sdn. Bhd.", "country": "Malaysia", "contact": "Wei Lee", "title": "ESG Coordinator", "email": "wei.lee.quantummaterials@example.com", "date": "2026-06-19", "answers": {"S1-1": {"r": "Quantum Materials Sdn. Bhd., Malaysia", "e": ""}, "S1-2": {"r": "Wei Lee, ESG Coordinator, wei.lee.quantummaterials@example.com", "e": ""}, "S1-3": {"r": "No — Will Complete Questionnaire", "e": ""}, "S1-4": {"r": "", "e": ""}, "S2-1": {"r": "93277", "e": "ISO 14064-3 limited assurance"}, "S2-2": {"r": "82895", "e": ""}, "S2-3": {"r": "", "e": ""}, "S2-4": {"r": "No", "e": ""}, "S2-5": {"r": "1) On-site solar feasibility study underway (31% renewable share today). 2) Compressed air leak programme, est. 400 tCO2e/yr. 3) LED retrofit completed 2025. Group reduction target 2030.", "e": ""}, "S2-6": {"r": "Capex competition with capacity expansion; limited access to green financing; renewable tariffs not yet available at our grid location.", "e": ""}, "S3-1": {"r": "9441", "e": ""}, "S3-2": {"r": "Yes", "e": ""}, "S3-3": {"r": "Alternatives under evaluation with coating supplier; no validated substitute yet. Target phase-out: 2029.", "e": ""}, "S3-4": {"r": "Primary treatment on site, discharge to municipal treatment under permit. Quarterly third-party sampling for heavy metals and COD.", "e": ""}, "S4-1": {"r": "704697", "e": "Municipal + groundwater"}, "S4-2": {"r": "Yes", "e": ""}, "S4-3": {"r": "Cooling tower blowdown recovery installed 2025. Intensity roughly flat over three years; metering upgraded in 2024.", "e": ""}, "S4-4": {"r": "Under development, due 2027.", "e": ""}, "S5-1": {"r": "6485", "e": "Breakdown: landfill 1871, recycled 3983, energy recovery 648, hazardous 465."}, "S5-2": {"r": "14", "e": ""}, "S5-3": {"r": "Increasing PCR share in housings; regrind of internal scrap into non-cosmetic parts.", "e": ""}, "S5-4": {"r": "Diversion around 70%. Main streams: mixed plastics and packaging to recycling; hazardous sludge to licensed treatment. Evaluating waste-to-energy for residuals.", "e": ""}, "S6-1": {"r": "Yes", "e": ""}, "S6-2": {"r": "Landscaping with native species; light curfew on non-production areas.", "e": ""}, "S6-3": {"r": "No. Target date: Q4 2027.", "e": ""}, "S7-1": {"r": "Yes", "e": ""}, "S7-2": {"r": "No", "e": ""}, "S7-3": {"r": "Suggestion boxes and HR open-door process. 3 grievances filed, 3 resolved in the last 12 months.", "e": ""}, "S7-4": {"r": "No", "e": ""}, "S7-5": {"r": "Code of conduct signed by key suppliers at onboarding; 2 third-party audits in the last 24 months.", "e": ""}}}, {"id": "e8e3f826-183b-4473-b3cc-f8d901f41208", "name": "Nova Components s.r.o.", "country": "Czechia", "contact": "Petra Novak", "title": "ESG Coordinator", "email": "petra.novak.novacomponents@example.com", "date": "2026-07-06", "answers": {"S1-1": {"r": "Nova Components s.r.o., Czechia", "e": ""}, "S1-2": {"r": "Petra Novak, ESG Coordinator, petra.novak.novacomponents@example.com", "e": ""}, "S1-3": {"r": "No — Will Complete Questionnaire", "e": ""}, "S1-4": {"r": "", "e": ""}, "S2-1": {"r": "16190", "e": "Third-party verified"}, "S2-2": {"r": "17204", "e": ""}, "S2-3": {"r": "50102", "e": "Cat 1,4 only"}, "S2-4": {"r": "Yes", "e": ""}, "S2-5": {"r": "1) Rooftop solar PPA expansion (85% renewable electricity today), est. 4,500 tCO2e/yr. 2) Electrification of process heat on line 2, est. 2,100 tCO2e/yr. 3) Fleet conversion to EV for intra-site logistics, est. 600 tCO2e/yr.", "e": ""}, "S2-6": {"r": "Grid capacity constraints for additional PPA volume; long payback on heat electrification at current gas prices.", "e": ""}, "S3-1": {"r": "42002", "e": ""}, "S3-2": {"r": "Yes", "e": ""}, "S3-3": {"r": "Yes — non-PFAS alternative validated for 2 of 3 applications; qualification with The Corporate underway. Full phase-out target: end 2027.", "e": ""}, "S3-4": {"r": "Dedicated on-site effluent treatment (DAF + biological + activated carbon), continuous pH/COD monitoring with automatic diversion to holding tanks on exceedance. Zero liquid discharge target 2028.", "e": ""}, "S4-1": {"r": "538373", "e": "Groundwater"}, "S4-2": {"r": "Yes", "e": ""}, "S4-3": {"r": "Closed-loop cooling retrofit completed 2024; rinse-water countercurrent reuse in plating. Water intensity down 22% over three years.", "e": ""}, "S4-4": {"r": "Dual-source agreement with municipal utility; 3-day buffer storage; production reallocation protocol to sister site.", "e": ""}, "S5-1": {"r": "345", "e": "Breakdown: landfill 124, recycled 233, energy recovery 34, hazardous 26."}, "S5-2": {"r": "45", "e": ""}, "S5-3": {"r": "Components redesigned for disassembly (snap-fit replacing adhesive); PCR content roadmap agreed with The Corporate engineering; takeback pilot for production offcuts.", "e": ""}, "S5-4": {"r": "94% diversion today. Main streams: metal offcuts (recycled), plastic runners (regrind), packaging (reuse loop with suppliers). ZWTL certification targeted 2027.", "e": ""}, "S6-1": {"r": "No", "e": ""}, "S6-2": {"r": "Native planting buffer along site perimeter, warm-white shielded lighting, stormwater retention wetland. Annual ecology walkover with local university.", "e": ""}, "S6-3": {"r": "Yes — TNFD-aligned screening completed 2025. Key finding: moderate water-related dependency at primary site; no critical habitat impact. Full assessment planned 2027.", "e": ""}, "S7-1": {"r": "Yes", "e": ""}, "S7-2": {"r": "Yes", "e": ""}, "S7-3": {"r": "Anonymous multilingual hotline plus worker committee, operated by third party. 14 grievances filed, 14 resolved (median 9 days) in the last 12 months.", "e": ""}, "S7-4": {"r": "Yes", "e": ""}, "S7-5": {"r": "Code of conduct cascaded to all direct suppliers with annual attestation; 12 third-party SMETA audits in the last 24 months; corrective actions tracked to closure.", "e": ""}}}], "latest": "2026-07-06"}</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('data').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate=iso=>{const m=['January','February','March','April','May','June','July','August','September','October','November','December'];const [y,mo,d]=iso.split('-');return `${+d} ${m[+mo-1]} ${y}`;};
+const ans=(s,q)=>(s.answers[q]||{r:''}).r;
+const yes=(s,q)=>ans(s,q)==='Yes';
+const FLAGS=[{q:'S3-2',name:'PFAS',follow:'S3-3',fname:'PFAS phase-out answer'},{q:'S4-2',name:'Water stress',follow:'S4-4',fname:'Water continuity answer'},{q:'S6-1',name:'Protected area',follow:'S6-3',fname:'Nature assessment answer'}];
+const MGMT=['S2-4','S7-1','S7-2','S7-4'];
+const sup=D.form.map(s=>{
+  const flags=FLAGS.filter(f=>yes(s,f.q));
+  const s23=ans(s,'S2-3'); const s23num=s23!=='' && !isNaN(Number(s23.replace(/,/g,'')));
+  const mgmtItems=MGMT.map(q=>({q,v:ans(s,q)})).concat([{q:'S2-3',v:s23,num:s23num}]);
+  const man=MGMT.filter(q=>yes(s,q)).length+(s23num?1:0);
+  const exp=flags.length;
+  const quad=exp>=1?(man>=3?'Review':'Act now'):(man>=3?'Keep':'Develop');
+  const blanks=Object.entries(s.answers).filter(([k,v])=>v.r==='').map(([k])=>k).filter(k=>k!=='S1-4');
+  const scoreBlanks=mgmtItems.filter(m=>m.v==='').map(m=>m.q).concat(FLAGS.filter(f=>ans(s,f.q)==='').map(f=>f.q));
+  return {...s,flags,exp,man,quad,blanks,scoreBlanks,mgmtItems};
+});
+const rank={'Act now':0,'Review':1,'Develop':2,'Keep':3};
+sup.sort((a,b)=>rank[a.quad]-rank[b.quad]||b.exp-a.exp||a.man-b.man||a.name.localeCompare(b.name));
+sup.forEach((s,i)=>s.n=i+1);
+const act=sup.filter(s=>s.quad==='Act now'), rev=sup.filter(s=>s.quad==='Review');
+const queue=sup.filter(s=>s.quad==='Act now'||s.quad==='Review').slice(0,10);
+const actPfas=act.filter(s=>s.flags.some(f=>f.q==='S3-2')).length;
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+
+document.getElementById('latest').textContent=fmtDate(D.latest);
+document.getElementById('latest2').textContent=fmtDate(D.latest);
+document.getElementById('message').innerHTML=`<span class="hl">${plural(act.length,'supplier')}</span> need action now, ${actPfas} for PFAS.`;
+document.getElementById('lede').textContent=`${act.length} questionnaire suppliers are exposed with fewer than 3 of 5 management answers. ${rev.length} more are exposed but managed and need a check. ${D.form.length+D.ecovadis.length} of ${D.invited} invited suppliers have submitted so far.`;
+
+/* queue */
+document.getElementById('qTitle').textContent=`${queue.length} suppliers to decide: ${act.length} act now, ${rev.length} review`;
+const sqr=(st,tip)=>`<i class="t ${st}" title="${esc(tip)}"></i>`;
+const tally=s=>{
+  const e=FLAGS.map(f=>{const v=ans(s,f.q);return sqr(v===''?'na':v==='Yes'?'y':'',`${f.q} ${f.name}: ${v||'not answered'}`);}).join('');
+  const m=s.mgmtItems.map(it=>{const st=it.v===''?'na':(it.q==='S2-3'?(it.num?'y':''):(it.v==='Yes'?'y':''));return sqr(st,`${it.q}: ${it.v===''?'not answered':(it.q==='S2-3'?(it.num?'number given':it.v):it.v)}`);}).join('');
+  return `<span class="tally"><span>Exposure</span><span class="sq" role="img" aria-label="Exposure ${s.exp} of 3">${e}</span><span>Managed</span><span class="sq" role="img" aria-label="Managed ${s.man} of 5">${m}</span></span>`;};
+const statusHtml=q=>{const c={'Act now':'act','Review':'rev','Develop':'dev','Keep':'keep'}[q];return `<span class="status"><i class="mk ${c}"></i>${q}</span>`;};
+const answerCell=v=>v.r===''?'<span class="na-text">Not answered</span>':esc(v.r)+(v.e?`<span class="ev">Evidence: ${esc(v.e)}</span>`:'');
+document.getElementById('queue').innerHTML=queue.map(s=>`
+<details class="qrow">
+  <summary>
+    <span class="num ${s.quad==='Act now'?'act':''}" aria-label="Matrix point ${s.n}">${s.n}</span>
+    <span>
+      <span class="name">${esc(s.name)}</span><span class="meta" style="display:block">${esc(s.country)}, received ${fmtDate(s.date)}</span>
+      <span class="chips">${s.flags.map(f=>`<span class="chip">${f.name}</span>`).join('')}</span>
+    </span>
+    <span class="right">${statusHtml(s.quad)}${tally(s)}</span>
+  </summary>
+  <div class="detail">
+    <div class="follow">
+      ${s.flags.map(f=>`<div class="fu"><div class="k">${f.name} (${f.q} Yes). ${f.fname}, ${f.follow}:</div>${answerCell(s.answers[f.follow]||{r:''})}</div>`).join('')}
+      <div class="fu"><div class="k">Management points (${s.man} of 5)</div>${s.mgmtItems.map(m=>`${m.q}: ${m.v===''?'<span class="na-text">Not answered</span>':(m.q==='S2-3'?(m.num?'number given':esc(m.v)):esc(m.v))}`).join('; ')}</div>
+    </div>
+    <div class="btns">
+      <button class="btn" disabled>Keep</button><button class="btn" disabled>Review</button><button class="btn" disabled>Ask clarification</button><button class="btn primary" disabled>Ask for change</button>
+      <span class="design">Design only. Not saved.</span>
+    </div>
+    <details class="all"><summary>All ${Object.keys(s.answers).length} answers from ${esc(s.name)}</summary>
+      <table><thead><tr><th>Id</th><th>Answer</th></tr></thead><tbody>
+      ${Object.entries(s.answers).map(([k,v])=>`<tr><td class="id">${k}</td><td>${answerCell(v)}</td></tr>`).join('')}
+      </tbody></table>
+    </details>
+  </div>
+</details>`).join('');
+
+/* submitted bullet */
+const nForm=D.form.length,nEco=D.ecovadis.length,tot=nForm+nEco,pend=D.invited-tot;
+document.getElementById('nForm').textContent=nForm;document.getElementById('nEco').textContent=nEco;document.getElementById('nPend').textContent=pend;
+document.getElementById('subTitle').innerHTML=`<span class="big">${tot}<small> of ${D.invited} invited</small></span><br><span style="font-size:17px">${D.target-tot} short of the target of ${D.target}</span>`;
+(function(){const W=340,H=70,x=v=>v/D.invited*W;
+ let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${tot} of ${D.invited} submitted: ${nForm} questionnaire, ${nEco} EcoVadis. Target ${D.target}.">`;
+ g+=`<rect x="0" y="18" width="${W}" height="26" fill="#fff" stroke="#5F5A4D" stroke-width=".75" stroke-dasharray="3 2"/>`;
+ g+=`<rect x="0" y="18" width="${x(nForm)}" height="26" fill="#000"/><rect x="${x(nForm)}" y="18" width="${x(nEco)}" height="26" fill="#B6B09F"/>`;
+ g+=`<text x="${x(nForm)/2}" y="36" fill="#F2F2F2" font-size="12" text-anchor="middle">${nForm}</text><text x="${x(nForm)+x(nEco)/2}" y="36" fill="#000" font-size="12" text-anchor="middle">${nEco}</text>`;
+ g+=`<line x1="${x(D.target)}" x2="${x(D.target)}" y1="10" y2="52" stroke="#000" stroke-width="2"/><text x="${x(D.target)}" y="66" font-size="11" text-anchor="middle" fill="#000">Target ${D.target}</text>`;
+ g+=`<text x="0" y="66" font-size="11" fill="#5F5A4D">0</text><text x="${W}" y="66" font-size="11" text-anchor="end" fill="#5F5A4D">${D.invited}</text>`;
+ document.getElementById('subChart').innerHTML=g+'</svg>';})();
+
+/* flags */
+const fl=FLAGS.map(f=>({...f,n:sup.filter(s=>s.flags.includes(f)).length,a:act.filter(s=>s.flags.includes(f)).length})).sort((a,b)=>b.n-a.n||b.a-a.a);
+document.getElementById('flagTitle').textContent=`${fl[0].name} is the most common flag: ${fl[0].n} of ${nForm}`+(fl[1].n===fl[0].n?` (tied with ${fl[1].name})`:'');
+(function(){const W=340,rowH=40,L=110,bw=W-L-40,x=v=>v/nForm*bw;
+ let g=`<svg viewBox="0 0 ${W} ${fl.length*rowH+18}" width="100%" role="img" aria-label="Flags by type">`;
+ fl.forEach((f,i)=>{const y=i*rowH+6;
+   g+=`<text x="0" y="${y+17}" font-size="13" fill="#000">${f.name}</text><text x="0" y="${y+31}" font-size="10" fill="#5F5A4D">${f.q}</text>`;
+   g+=`<rect x="${L}" y="${y+4}" width="${bw}" height="22" fill="none" stroke="#B6B09F" stroke-width=".5"/>`;
+   g+=`<rect x="${L}" y="${y+4}" width="${x(f.a)}" height="22" fill="#000"/><rect x="${L+x(f.a)}" y="${y+4}" width="${x(f.n-f.a)}" height="22" fill="#B6B09F"/>`;
+   g+=`<text x="${L+x(f.n)+6}" y="${y+20}" font-size="13" font-weight="500" fill="#000">${f.n}</text>`;
+   if(f.a) g+=`<text x="${L+x(f.a)-5}" y="${y+19}" font-size="11" fill="#F2F2F2" text-anchor="end">${f.a}</text>`;
+ });
+ g+=`<text x="${L}" y="${fl.length*rowH+16}" font-size="10" fill="#5F5A4D">0</text><text x="${L+bw}" y="${fl.length*rowH+16}" font-size="10" fill="#5F5A4D" text-anchor="end">${nForm}</text>`;
+ document.getElementById('flagChart').innerHTML=g+'</svg>';})();
+
+/* matrix */
+document.getElementById('mxTitle').textContent=`${act.length} of ${nForm} questionnaire suppliers sit in Act now`;
+(function(){const W=560,H=380,ml=52,mr=16,mt=24,mb=52,pw=W-ml-mr,ph=H-mt-mb;
+ const xs=v=>ml+(v+.5)/6*pw, ys=v=>mt+ph-(v+.5)/4*ph;
+ const xb=xs(2.5), yb=ys(.5);
+ let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Matrix of exposure against management for ${nForm} suppliers">`;
+ g+=`<rect x="${ml}" y="${mt}" width="${xb-ml}" height="${yb-mt}" fill="#EAE4D5"/>`;
+ g+=`<line x1="${xb}" x2="${xb}" y1="${mt}" y2="${mt+ph}" stroke="#000" stroke-width="1" stroke-dasharray="4 3"/><line x1="${ml}" x2="${ml+pw}" y1="${yb}" y2="${yb}" stroke="#000" stroke-width="1" stroke-dasharray="4 3"/>`;
+ g+=`<rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="none" stroke="#B6B09F" stroke-width=".5"/>`;
+ g+=`<foreignObject x="${ml+8}" y="${mt+6}" width="120" height="22"><div xmlns="http://www.w3.org/1999/xhtml"><span class="qlabel">Act now</span></div></foreignObject>`;
+ const ql=(t,x,y,a)=>g+=`<text x="${x}" y="${y}" font-size="12" fill="#5F5A4D" text-anchor="${a}">${t}</text>`;
+ ql('Review',ml+pw-8,mt+18,'end');ql('Develop',ml+8,mt+ph-8,'start');ql('Keep',ml+pw-8,mt+ph-8,'end');
+ for(let v=0;v<=5;v++) g+=`<text x="${xs(v)}" y="${mt+ph+18}" font-size="11" fill="#5F5A4D" text-anchor="middle">${v}</text>`;
+ for(let v=0;v<=3;v++) g+=`<text x="${ml-10}" y="${ys(v)+4}" font-size="11" fill="#5F5A4D" text-anchor="end">${v}</text>`;
+ g+=`<text x="${ml+pw/2}" y="${H-10}" font-size="12" fill="#000" text-anchor="middle">Management points (0 to 5), managed = 3 or more</text>`;
+ g+=`<text transform="translate(14 ${mt+ph/2}) rotate(-90)" font-size="12" fill="#000" text-anchor="middle">Exposure flags (0 to 3), exposed = 1 or more</text>`;
+ const cells={};sup.forEach(s=>{const k=s.man+','+s.exp;(cells[k]=cells[k]||[]).push(s);});
+ Object.values(cells).forEach(arr=>arr.forEach((s,i)=>{
+   const off=(i-(arr.length-1)/2)*26; const cx=xs(s.man)+off, cy=ys(s.exp);
+   const fill={'Act now':'#000','Review':'#fff','Develop':'#B6B09F','Keep':'#EAE4D5'}[s.quad];
+   const stroke=s.quad==='Develop'?'#5F5A4D':'#000'; const tc=s.quad==='Act now'?'#F2F2F2':'#000';
+   g+=`<g class="mxp" id="mx-${s.n}"><rect class="ring" x="${cx-16}" y="${cy-16}" width="32" height="32" fill="none" stroke="#000" stroke-width="2"/><title>${esc(s.name)}: exposure ${s.exp}, managed ${s.man}, ${s.quad}</title><rect x="${cx-11}" y="${cy-11}" width="22" height="22" fill="${fill}" stroke="${stroke}" stroke-width="1.25"/><text x="${cx}" y="${cy+4}" font-size="11" font-weight="500" fill="${tc}" text-anchor="middle">${s.n}</text></g>`;
+ }));
+ document.getElementById('matrix').innerHTML=g+'</svg>';
+ const outside=sup.filter(s=>s.quad==='Develop'||s.quad==='Keep');
+ document.getElementById('mxNote').innerHTML=`Not in the queue: ${outside.map(s=>`${s.n} ${esc(s.name)} (${s.quad})`).join(', ')}. `+
+   `${sup.filter(s=>ans(s,'S2-3')==='').length} suppliers left S2-3 blank; shown as not answered, so no management point for that item.`;
+})();
+
+/* link queue rows to matrix points */
+document.querySelectorAll('#queue > details').forEach((d,i)=>d.addEventListener('toggle',()=>{const p=document.getElementById('mx-'+queue[i].n);if(p)p.classList.toggle('on',d.open);}));
+/* ecovadis */
+const eco=[...D.ecovadis].sort((a,b)=>a.name.localeCompare(b.name));
+document.getElementById('ecoTitle').textContent=`${eco.length} suppliers sent an EcoVadis scorecard`;
+document.querySelector('#ecoTable tbody').innerHTML=eco.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.contact)}</td><td style="white-space:nowrap">${fmtDate(e.date)}</td><td><a href="${esc(e.link)}" target="_blank" rel="noopener">Open</a></td></tr>`).join('');
+})();
+</script>
+</body>
+</html>

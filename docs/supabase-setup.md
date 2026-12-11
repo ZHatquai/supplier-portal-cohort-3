@@ -1,6 +1,6 @@
 # Supabase Setup: the-corporate-sustainability
 
-**Last updated:** 20 November 2026, session 4 (spec v2.1)
+**Last updated:** 09 December 2026, session 6 (spec v3.0)
 **Readable record since:** 16 November 2026. The migration files in supabase/migrations/ are what rebuilds this database; this file describes it.
 
 ## 1. Project
@@ -11,8 +11,8 @@
 - Region: EU (Frankfurt), eu-central-1
 - Plan: Free (build and test); switch to Pro before the first supplier wave
 - Organization: SustainOS - AI Lab (created by the builder on 16 November 2026, empty when the build started)
-- Population pattern: P1 public, stays anonymous (docs/access-matrix.md)
-- Key system in use: publishable / secret. The project also carries the legacy anon key (enabled); this tool's code uses neither browser key. Values in Netlify are checked by the builder after the extension is connected.
+- Population pattern: P1 public, stays anonymous; since v3.0 two named dashboard users log in (docs/access-matrix.md, full form)
+- Key system in use: publishable / secret. The project also carries the legacy anon key (enabled); since v3.0 the dashboard pages use the publishable key as the signed-in user (handed over by dashboard-config); the supplier page uses neither browser key. Values in Netlify are checked by the builder after the extension is connected.
 - Tools on this project: Supplier Sustainability Portal (this one) only
 
 ## 2. Tables
@@ -54,13 +54,57 @@ Constraints: `full_submission_has_declaration` (route ecovadis, or country, decl
 
 Unique (submission_id, question_id).
 
-No profiles table: the spec names no login target yet.
+### profiles (v3.0; one row per person who may log in)
+| Field | Type | Constraint / default | Notes |
+|---|---|---|---|
+| id | uuid | primary key, default gen_random_uuid() | what created_by columns point to |
+| auth_user_id | uuid | unique, FK to auth.users(id) on delete set null | empty until the login exists; set by the link trigger |
+| email | text | not null, unique, lower-case, 3 to 320 | the seed key |
+| display_name | text | not null, 1 to 200 | |
+| role | text | not null, in (esg_lead, procurement_lead) | |
+| active | boolean | not null, default true | |
+| created_at, updated_at | timestamptz | default now() | updated_at set by trigger |
 
-Grants: `anon`, `authenticated` and `public` hold no grants on either table (revoked in the migration). `service_role` keeps the defaults and is used only by the Netlify functions.
+Seeded 09 December 2026: z.hatquai@sustainos.io as esg_lead and z.hatquai@gmail.com as procurement_lead, both "Zyad Hatquai".
+
+### review_decisions (v3.0; one decision per received submission, final when saved)
+| Field | Type | Constraint / default | Notes |
+|---|---|---|---|
+| id | uuid | primary key | |
+| submission_id | uuid | not null, unique, FK to submissions.id | |
+| decision | text | not null, in (accept, ask_clarification, ask_for_change) | |
+| reason | text | up to 2000; check ask_needs_reason: required (1 to 2000, not blank) for the two asks | |
+| created_by | uuid | not null, FK to profiles.id | the ESG lead's profile |
+| created_at | timestamptz | default now() | no updated columns: the row never changes |
+
+### procurement_actions (v3.0; one action per ask)
+| Field | Type | Constraint / default | Notes |
+|---|---|---|---|
+| id | uuid | primary key | |
+| decision_id | uuid | not null, unique, FK to review_decisions.id | |
+| submission_id | uuid | not null, FK to submissions.id | |
+| action | text | not null, in (clarification, change) | |
+| status | text | not null, default open, in (open, sent_to_supplier, resubmitted) | check status_matches_moves ties status to sent_at and resubmitted_at |
+| created_by, created_at | uuid, timestamptz | not null, FK to profiles.id | the ESG lead who passed it on |
+| sent_at, sent_by | timestamptz, uuid | nullable | set by advance_action |
+| resubmitted_at, resubmitted_by | timestamptz, uuid | nullable | set by advance_action |
+| updated_by, updated_at | uuid, timestamptz | updated_at set by trigger | |
+
+### programme_settings (v3.0; one row)
+| Field | Type | Constraint / default | Notes |
+|---|---|---|---|
+| id | smallint | primary key, check id = 1 | one row only |
+| wave_name | text | not null, 1 to 200 | |
+| invited_count, target_count | integer | not null, at least 0; check target_within_invited | |
+| updated_at | timestamptz | default now() | set by trigger |
+
+Seeded: Wave 1, 50 invited, target 43. The platform owner edits it in the Table Editor; no screen does.
+
+Grants: `anon` and `public` hold no grants on any table. Since v3.0 `authenticated` holds SELECT only (profiles, submissions, submission_answers, review_decisions, procurement_actions, programme_settings), with the rows decided by the policies in section 3; no INSERT, UPDATE or DELETE grant exists on any table. `service_role` keeps the defaults and is used only by the Netlify functions.
 
 ## 3. Rules (per table, one line per rule, with its mechanism)
 
-RLS is enabled on both tables. No policy exists for any role.
+RLS is enabled on every table. `anon` has no policy and no grant anywhere. Policies exist only for `authenticated`, all SELECT, each checking `dashboard_role()`. Everything written goes through a function.
 
 | Table | Rule in words | Mechanism | Matrix line | Status |
 |---|---|---|---|---|
@@ -70,6 +114,20 @@ RLS is enabled on both tables. No policy exists for any role.
 | submissions, submission_answers | update and delete for everyone | none: default deny | #4 | built, tested |
 | storage | no bucket; no function calls storage; file_path always empty | check file_path_unused; submit refuses any file | #5 | built (bucket removal: builder, Storage page) |
 | every table | anon nothing beyond line 1 | none | #6 | built, tested |
+| submissions, submission_answers | ESG lead reads every row | policies submissions_select_esg, submission_answers_select_esg | #7, #8 | built, tested 09 Dec 2026 (rolled back) |
+| submissions, submission_answers, review_decisions | procurement lead reads nothing directly | no policy (default deny) | #9, #12 | built, tested |
+| review_decisions, procurement_actions | a decision and its action are created in one step, by the ESG lead only | record_decision (definer) | #10, #13 | built, tested |
+| review_decisions | ESG lead reads every decision | policy review_decisions_select_esg | #11 | built |
+| review_decisions, procurement_actions, programme_settings, profiles | update and delete for everyone | no policy, no grant | #14, #22, #24 | built, tested |
+| procurement_actions | both roles read every action | policy procurement_actions_select_both | #15, #16 | built, tested |
+| procurement_actions | procurement lead moves one step forward; the ESG lead cannot | advance_action (definer) | #17, #18 | built, tested |
+| submissions, review_decisions (four fields) | procurement lead reads company name, contact name, contact email and the reason only | procurement_action_list (definer) | #19 | built, tested |
+| submissions, review_decisions (counts) | procurement lead reads numbers only | procurement_counts (definer) | #20 | built, tested |
+| programme_settings | both roles read the one row | policy programme_settings_select_both | #21 | built |
+| profiles | each reads only their own active profile | policy profiles_select_own | #23 | built, tested |
+| profiles | a new login links to its profile by email | trigger link_login_to_profile on auth.users | #25 | built, tested |
+| every table, every function | a login with no active profile reaches nothing | dashboard_role() returns nothing; default deny | #26 | built, tested |
+| Auth | own password change; sign-ups off | Supabase Auth, dashboard settings (the builder) | #27, #28 | pending: Auth settings and logins are the builder's step |
 
 ## 4. Triggers
 
@@ -77,6 +135,8 @@ RLS is enabled on both tables. No policy exists for any role.
 |---|---|---|---|
 | submissions_set_updated_at | submissions | before update | sets updated_at |
 | submission_answers_set_updated_at | submission_answers | before update | sets updated_at |
+| profiles_set_updated_at, procurement_actions_set_updated_at, programme_settings_set_updated_at | profiles, procurement_actions, programme_settings | before update | sets updated_at |
+| link_login_to_profile | auth.users | after insert | sets profiles.auth_user_id for the profile with the same lower-cased email and an empty auth_user_id |
 | ensure_rls (event trigger, platform-created) | any new table in public | ddl_command_end | enables RLS on every new public table automatically |
 
 ## 5. Functions
@@ -86,6 +146,12 @@ RLS is enabled on both tables. No policy exists for any role.
 | submit (Netlify Function) | secret key, server side | the public page | body at most 300 KB, no file, every field, the number rule for the seven Quantitative questions | builds company_key, normalises number answers, calls create_submission. No storage call. RLS does not apply to it; the function is the rule for this path |
 | parse-workbook (Netlify Function) | no database access | the public page | .xlsx, at most 4 MB, sheet and row text match | returns the answers; stores nothing |
 | public.create_submission(payload jsonb) | invoker, search_path fixed | service_role only (revoked from public, anon, authenticated) | company_key present; advisory lock on the key | supersedes the earlier received row, inserts the submission (never file_path, since v2.1) and its answers, returns id and created_at |
+| public.dashboard_role() | definer, search_path fixed | authenticated (revoked from public, anon) | returns nothing when there is no signed-in user | the role of the caller's active profile; used by every policy and function |
+| public.link_login_to_profile() | definer, search_path fixed | trigger only (execute revoked from public, anon, authenticated) | | links a new login to its profile by email |
+| public.record_decision(submission, decision, reason) | definer, search_path fixed | authenticated (revoked from public, anon) | signed in; active ESG lead; decision value; reason 1 to 2,000 for the two asks; submission exists and is received; not yet decided | inserts the decision and, for an ask, the open action, in one transaction; returns both ids |
+| public.advance_action(action, to_status) | definer, search_path fixed | authenticated (revoked from public, anon) | signed in; active procurement lead; the move is open to sent_to_supplier or sent_to_supplier to resubmitted | sets status, the date and who; returns status and dates |
+| public.procurement_action_list() | definer, stable, search_path fixed | authenticated (revoked from public, anon) | active procurement lead, else raises | each action with company name, contact name, contact email and the decision's reason only |
+| public.procurement_counts() | definer, stable, search_path fixed | authenticated (revoked from public, anon) | active procurement lead, else raises | received total, by route, and received with no decision: numbers only |
 | public.set_updated_at() | invoker, search_path fixed | triggers only (execute revoked from public, anon, authenticated) | | sets updated_at |
 | public.rls_auto_enable() | definer (platform-created) | nobody through the API (execute revoked from public, anon, authenticated) | | the ensure_rls event trigger's function |
 
@@ -95,18 +161,21 @@ None since v2.1. The tool stores no file: an uploaded workbook is read in memory
 
 ## 7. Auth
 
-- Status: none yet. Nobody logs in. No Auth setting was changed.
+- Status (09 December 2026): set by the builder and confirmed: the two logins exist and are linked to their profiles. As set: email and password, "Confirm email" OFF, "Enable sign-ups" OFF; the platform owner creates the two users in the dashboard (auto-confirm, starter password handed over in person); the redirect-URL allowlist carries https://supplier-portal-cohort-3.netlify.app/** and https://*--supplier-portal-cohort-3.netlify.app/**.
+- Profiles: two, seeded by email, both unlinked until the logins exist (link_login_to_profile links each on creation).
+- Forgotten password: the platform owner resets it with one Claude Code admin command or deletes and re-creates the login; the profile relinks by email.
 
 ## 8. Environment variable names this project expects (never values)
 
 | Name | Read by | Set where | Public or secret |
 |---|---|---|---|
-| VITE_SUPABASE_URL | the Netlify Functions (project address) | Netlify env (extension) | public |
-| VITE_SUPABASE_ANON_KEY | nothing in this tool | Netlify env (extension); value = publishable key | public |
-| SUPABASE_SERVICE_ROLE_KEY | the Netlify Functions | Netlify env (extension); value = secret key | secret |
-| SUPABASE_DATABASE_URL | nothing | Netlify env (extension) | secret |
+| SUPABASE_URL | submit and dashboard-config (project address; dashboard-config returns its origin to the dashboard pages) | Netlify env (set before the extension, same project address) | public |
+| SUPABASE_ANON_KEY | dashboard-config only, which returns it to the dashboard pages; refused if it holds a secret key | Netlify env (extension, no prefix); value = publishable key | public |
+| SUPABASE_SERVICE_ROLE_KEY | submit only | Netlify env (locked; Builds, Functions, Runtime); value = secret key | secret |
+| SUPABASE_DATABASE_URL | submit only, as a last fallback for the project address (an https value only; a database connection string is never used) | Netlify env (extension) | secret |
+| SUPABASE_JWT_SECRET | nothing: no code reads it | Netlify env (extension) | secret |
 
-To be verified once the builder connects the extension; corrected here if the names differ.
+Verified 09 December 2026 from the builder's Netlify screen, after the extension was reconnected with no prefix: the five names above, and no VITE_ name. The functions still accept VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY as fallbacks if the extension is ever reconnected with that prefix; no VITE_ prefix is ever used for a secret.
 
 ## 9. Notes and flags for future sessions
 
@@ -118,6 +187,9 @@ To be verified once the builder connects the extension; corrected here if the na
 - Rebuilding on a fresh project: the second migration revokes execute on public.rls_auto_enable(), a function the platform created with this project. On a project without it, skip that file (or create the project with the auto-enable RLS option).
 - 23 November 2026: the builder deleted all test rows and the 3 files in submission-files; the builder then deleted the bucket; the project has no bucket (D21 PASS).
 - 23 November 2026: mock Wave 1 seed loaded for the dashboard design (fixtures/seed-wave1-28.sql): 28 submissions (17 ecovadis, 11 form, all received) and 330 answers. Every seeded contact email ends in @example.com and every scorecard link is on ecovadis.example.com. Data only, no schema change, no migration. Remove before the first supplier wave with the delete block at the end of that file (answers first, then submissions, where contact_email like '%@example.com').
+- 09 December 2026: the Supabase security advisor now reports five WARN lines (authenticated_security_definer_function_executable) for dashboard_role, record_decision, advance_action, procurement_action_list and procurement_counts. Intended: the access matrix names these as the narrow functions signed-in roles call; each checks the caller's active profile first.
+- 09 December 2026: procurement_action_list and procurement_counts raise (42501) for any caller who is not an active procurement lead, instead of returning an empty set; a refused call returns nothing.
+- 09 December 2026: behaviour test as ESG lead, procurement lead, a login with no profile and anon, in one rolled-back transaction (throwaway logins removed by the rollback): every allowed move worked and every refusal in matrix lines 7 to 26 was refused. After it: 0 decisions, 0 actions, 0 logins, 28 submissions.
 - This container cannot reach supabase.co (network policy); the API-side refusal check runs from the Deploy Preview.
 
 ## 10. Change log
@@ -127,3 +199,5 @@ To be verified once the builder connects the extension; corrected here if the na
 | 3 | 16 November 2026 | supabase/migrations/20261116155335_initial_schema.sql | tables submissions and submission_answers; RLS on, no policies; anon, authenticated and public grants revoked; one-received-per-key index; create_submission for service_role only; updated_at triggers; private bucket submission-files (4 MB, .xlsx) |
 | 3 | 16 November 2026 | supabase/migrations/20261116155424_revoke_rls_auto_enable_execute.sql | execute on the platform's rls_auto_enable() revoked from public, anon, authenticated |
 | 4 | 20 November 2026 | supabase/migrations/20261120163509_v2_1_no_file_storage.sql | check upload_has_file replaced by file_path_unused (file_path always null); create_submission no longer writes file_path; no table or column dropped or renamed (one check replaced) |
+| 6 | 09 December 2026 | supabase/migrations/20261209152752_v3_0_profiles_and_dashboard_role.sql | table profiles (seeded by email) with RLS and an own-row SELECT policy; dashboard_role(); trigger link_login_to_profile on auth.users; additive |
+| 6 | 09 December 2026 | supabase/migrations/20261209152834_v3_0_decisions_actions_settings_and_rules.sql | tables review_decisions, procurement_actions, programme_settings (seeded Wave 1, 50, 43) with RLS; SELECT policies for the signed-in roles; SELECT grants to authenticated; functions record_decision, advance_action, procurement_action_list, procurement_counts; additive |

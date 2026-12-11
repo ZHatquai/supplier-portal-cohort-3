@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wave 1 actions for procurement, The Corporate</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap">
+<style>
+:root{--tc-ink:#000;--tc-stone:#B6B09F;--tc-linen:#EAE4D5;--tc-chalk:#F2F2F2;--tc-muted:#5F5A4D;--tc-border:rgba(182,176,159,.35)}
+*{box-sizing:border-box}body{margin:0;background:#FFFFFF;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:300;font-size:15px;line-height:1.6;color:#000}
+.page{max-width:1120px;margin:0 auto;padding:40px 40px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.logo{display:flex;align-items:center;gap:12px}.box{width:32px;height:32px;background:#000;color:#F2F2F2;display:flex;align-items:center;justify-content:center;font-weight:500}
+.word{letter-spacing:.12em;font-size:14px}
+.access{border:.5px solid #000;font-size:12px;font-weight:500;padding:6px 12px}
+.label{font-size:13px;color:var(--tc-muted);margin-top:40px}
+h1{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:40px;line-height:1.1;margin:16px 0 8px}
+.lede{color:var(--tc-muted);max-width:64ch;margin:0}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:40px 0;border-top:1px solid #000;padding-top:16px}
+.big{font-family:'Playfair Display',Georgia,serif;font-size:36px;font-weight:700;line-height:1}
+.sl{font-size:13px;color:var(--tc-muted);margin-top:6px}
+table{width:100%;border-collapse:collapse;background:#fff;border:.5px solid var(--tc-stone)}
+th{font-size:12px;font-weight:500;color:var(--tc-muted);text-align:left;padding:10px 12px;border-bottom:.5px solid var(--tc-stone)}
+td{padding:28px 12px;text-align:center;color:var(--tc-muted)}
+.btns{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.btn{font-family:inherit;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;border-radius:0;padding:9px 16px;border:.5px solid #000;background:transparent;color:#000;cursor:not-allowed}
+.design{font-size:12px;color:var(--tc-muted)}
+h2{font-family:'Playfair Display',Georgia,serif;font-weight:400;font-size:24px;margin:0 0 4px}
+.rule{font-size:12px;color:var(--tc-muted);margin:0 0 16px}
+footer{margin-top:64px;border-top:1px solid var(--tc-stone);padding-top:24px;font-size:13px;color:var(--tc-muted);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+footer h3{font-size:13px;font-weight:500;color:#000;margin:0 0 8px}
+@media(max-width:800px){.strip,footer{grid-template-columns:1fr}.page{padding:24px 16px}}
+</style></head><body><div class="page">
+<div class="top"><div class="logo"><div class="box">C</div><div class="word">THE CORPORATE</div></div><div class="access">ESG lead and procurement lead. No supplier answers.</div></div>
+<p class="label">Wave 1 supplier engagement, data exported 6 July 2026</p>
+<h1>No actions passed to procurement yet.</h1>
+<p class="lede">9 suppliers are with the ESG lead for a decision. Actions appear here once the ESG lead asks for a clarification or a change.</p>
+<div class="strip">
+  <div><div class="big">0</div><div class="sl">Actions passed to procurement</div></div>
+  <div><div class="big">9</div><div class="sl">Awaiting ESG lead decision</div></div>
+  <div><div class="big">28 <span style="font-size:16px;font-family:'DM Sans',sans-serif;font-weight:300;color:var(--tc-muted)">of 50</span></div><div class="sl">Suppliers submitted, target 43</div></div>
+</div>
+<h2>Actions for procurement</h2>
+<p class="rule">One row per action. The ESG lead writes the reason in plain words. Supplier answers never appear on this screen.</p>
+<table><thead><tr><th>Supplier</th><th>Action</th><th>Reason</th><th>Supplier contact</th><th>Passed on</th><th>Status</th></tr></thead>
+<tbody><tr><td colspan="6">No actions yet. Rows appear when the ESG lead chooses "Ask clarification" or "Ask for change".</td></tr></tbody></table>
+<div class="btns"><button class="btn" disabled>Mark as sent to supplier</button><button class="btn" disabled>Mark as resubmitted</button><span class="design">Design only. Not saved.</span></div>
+<footer>
+<div><h3>Loop</h3>Flag, ESG lead review, decision, action passed to procurement, supplier resubmits, flag clears. This screen covers the procurement step.</div>
+<div><h3>Design only</h3>Nothing is saved. Filling this table needs login, a decision status in the database, and rules so procurement reads actions but never answers.</div>
+</footer></div></body></html>
