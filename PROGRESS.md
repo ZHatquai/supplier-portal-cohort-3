@@ -141,7 +141,7 @@ Reported by the builder on 16 November 2026: all builder checks (S1 to S12 on th
 - Before launch: decide with the privacy contact whether a dashboard user's name stays on their decisions after they leave (default: kept until they ask).
 - procurement_actions carries sent_by and resubmitted_by (access matrix Section 5) beside the spec's sent_at and resubmitted_at; the matrix names the columns.
 - D27 (forced failure of the action insert) is not run: it needs a temporary trigger, and the migration hook refuses one outside apply_migration. A builder decision: accept the structural evidence, or allow a test-only migration that adds and then drops the trigger.
-- With JavaScript off, or if dashboard.js fails to load, a dashboard page stays blank with no message (reviewer finding, 11 December 2026; minor; a noscript line would cover it, a builder decision).
+- With JavaScript off, or if dashboard.js fails to load, a dashboard page stays blank with no message (reviewer finding, 11 December 2026; minor). The builder decided on 11 December 2026 to keep it as it is: no noscript line.
 [Rule: bugs, edge cases, and deferred fixes. One line each. Remove when resolved.]
 
 ## Backlog
