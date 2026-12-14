@@ -1,10 +1,12 @@
 # Checks: Supplier Sustainability Portal
 
-Written against product-spec.md v3.1 · 14 December 2026 · by Project Governor
+Written against product-spec.md v3.1, corrected 14 December 2026 (the AI setup) · 14 December 2026 · by Project Governor
 
 > What "done" means for this tool. Claude Code runs the rows it can perform at the end of every phase and writes the result and date in the last column; the verifier agent re-runs them in a fresh context; the builder performs the rows marked "builder" on the Deploy Preview before it is ready. A row that fails is fixed in the tool, never in this file. This file changes only when the spec changes (through the Project Governor); Claude Code never edits a row.
 >
-> v3.1: rows D4, D16, D17, D29, D33, S16, S19 and R2 changed meaning and their results are empty; D34, D35, D36, D37, D38, D39, D40, D41, D42, D43, S23, S24 and R3 are new. The AI rows that test the function's handling of a reply run against a stand-in AI (`fixtures/ai-replies/`, no key needed); D38 and D39 use the real model once the builder has added ANTHROPIC_API_KEY. Every other row keeps its last result.
+> v3.1: rows D4, D16, D17, D29, D33, S16, S19 and R2 changed meaning and their results are empty; D34, D35, D36, D37, D38, D39, D40, D41, D42, D43, S23, S24 and R3 are new. The AI rows that test the function's handling of a reply run against a stand-in AI (`fixtures/ai-replies/`, no key needed); D38 and D39 use the real model once the builder has finished the AI setup list in PROGRESS.md. Every other row keeps its last result.
+>
+> v3.1 correction (14 December 2026): the provider, the model and the caps are set at AI setup, not in the spec; S25 and S26 (the AI setup rows) are new. Every other row keeps its text and its last result.
 >
 > v3.0: rows D4, D7, D16, D17, S16, R1 changed meaning and their results are empty; D22, D23, D24, D25, D26, D27, D28, D29, D30, D31, D32, D33, S17, S18, S19, S20, S21, S22, R2 are new. Every other row keeps its last result (the builder's v2.1 results of 23 November 2026 stand for the supplier page).
 
@@ -86,6 +88,8 @@ What must be visible and what must happen. The builder does these on the Deploy 
 | S22 | Dashboard on a phone and by keyboard | At 360px no page scrolls sideways (tables scroll in their own box); every control, the decision buttons and the reason box included, is reachable by Tab with a visible focus ring and works with Enter and Space | builder, verifier | Pass, 11 December 2026 (builder, Deploy Preview of pull request 9): 360px and keyboard, both roles |
 | S23 | AI check (v3.1) | On an undecided questionnaire supplier: Check with AI shows the line saying it does not decide and contact details are not sent; it runs only when clicked; the suggestions show question, kind as a word, why and question to the supplier, at most 8; Accept, Edit and Dismiss work, Dismiss needs a reason; acted-on flags show their state and date; "Reviewed flags" lists earlier saved flags; Ask clarification prefills the reason from accepted and edited flags and stays editable; "Nothing to flag in this submission." shows when there is nothing; with the function failing, the failure message shows and nothing is saved; the procurement screen shows no flag anywhere | builder (as the ESG lead, then as the procurement lead), verifier |  |
 | S24 | AI check brand, phone and keyboard | No lime added on the review screen (still at most twice), no red or green, kinds as words; at 360px no sideways scroll; every flag button and text box reachable by Tab with a visible focus ring and at least 44px tall | builder, verifier |  |
+| S25 | AI setup (v3.1) | The provider key is in no file of the repo, `AI_MODEL` is read from the environment, and the spend limit is set at the provider (builder confirms) | Claude Code, builder | |
+| S26 | AI setup (v3.1) | A call above the per-person daily cap is refused with a plain message; each call writes one usage-log row (`ai_check_runs`) with no content | Claude Code | |
 
 ## Refusal checks
 Every `no` cell and one `own` boundary per role in docs/access-matrix.md is one check; the file references the matrix, it does not copy the grid.

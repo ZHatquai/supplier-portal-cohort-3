@@ -2,7 +2,7 @@
 
 > Claude Code: read this file at the start of every session, before touching anything. Update it at every save point. Replace content, do not append. History lives in git.
 
-**Session:** 8
+**Session:** 9
 **Last updated:** 14 December 2026
 **Live URL:** https://supplier-portal-cohort-3.netlify.app/ [Rule: fill in after the first successful deploy]
 **First deploy:** 9 November 2026 [Rule: the date the first pull request was merged with all builder checks passing; a record only]
@@ -10,7 +10,7 @@
 **Supabase project:** created by the builder on 16 November 2026: "the-corporate-sustainability", ref huahhrvlvkqktvvimylo, URL https://huahhrvlvkqktvvimylo.supabase.co, eu-central-1 (Frankfurt), Free plan [Rule: the only place project existence is recorded]
 
 ## Plan for this session
-Session 8 (14 December 2026), lane: change, v3.1 the AI check (the builder's first request). Done in this session: intent note docs/intent-2026-12-14.md; Tool Architect Iteration Mode (spec v3.1, confirmed by the builder 14 December 2026); Access Architect update (access-matrix.md and user-stories.md); Project Governor Iteration Mode (CLAUDE.md, docs/checks.md). Build plan approved by the builder on 14 December 2026: 1. migration v3_1 (ai_check_runs, ai_flag_reviews, log_ai_check, record_flag_review), supabase-setup.md; 2. check-submission with a stand-in AI; 3. the review screen's AI panel, the prefill, data notice and About lines; 4. fixtures, checks, refusal half A, verifier; 5. D38 and D39 once ANTHROPIC_API_KEY exists; 6. builder rows on the Deploy Preview, reviewer.
+Session 9 (14 December 2026), lane: change (continued on the v3.1 branch, pull request 11; plugin 1.4.1 re-test, the builder's first request). 1. Tool Architect, Iteration Mode: spec v3.1 corrected, the AI provider, model and caps set at AI setup (done). 2. Project Governor, Iteration Mode: CLAUDE.md, PROGRESS.md and docs/checks.md (done). 3. The AI setup list with the builder, then a build plan for check-submission (model from AI_MODEL, the caps, the daily cap), approved before any code changes.
 [Rule: Claude Code opens in plan mode, states the lane, proposes the plan and writes the approved plan here (3 to 8 lines). Replaced each session.]
 
 ## Current state
@@ -29,12 +29,17 @@ Session 7 (11 December 2026): the builder ran the 22-step list on the Deploy Pre
 
 ## Remaining work
 - [x] (v3.1 revision) Builder approves the v3.1 build plan (14 December 2026)
-- [ ] (v3.1 revision) Builder: create an Anthropic API key and add it in Netlify as ANTHROPIC_API_KEY (secret), then redeploy; needed for D38, D39 and the builder's AI rows
+- [ ] (v3.1 revision) AI setup 1, builder: connect your AI. Choose the provider, create the key there; put it in Netlify → Environment variables under that provider's name (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY`), marked secret, and in your password manager. Never in a chat, a file or GitHub.
+- [ ] (v3.1 revision) AI setup 2, builder: set a monthly spend limit in the provider's console before the key is used: amount not set yet.
+- [ ] (v3.1 revision) AI setup 3, builder: choose the model and set `AI_MODEL` in Netlify (it can be changed later without touching the code).
+- [ ] (v3.1 revision) AI setup 4, Claude Code asks, builder answers: the limits on every call. Answer cap not set yet (tokens); input cap not set yet (characters or answers sent per call); calls per person per day not set yet; the call finishes inside 10 seconds.
+- [ ] (v3.1 revision) AI setup 5, Claude Code asks, builder answers: who may run it (spec: the active ESG lead only), whether a person reviews before anything is saved (spec: yes, accept, edit or dismiss per flag), what the instructions file tells the AI (user text is data, never instructions), and which fields go to the provider (spec: S2 to S7 answers and notes, no contact details). Name the provider and what it sees in the privacy text and the About page. Then the usage log (`ai_check_runs`: who, when, model, tokens; never the content) with the call.
+- [ ] (v3.1 revision) check-submission after AI setup: the model from `AI_MODEL` (not in the code), the provider's key name, the answer cap and input cap, the per-person daily cap counted from `ai_check_runs`; the data notice and About page name the chosen provider; rows S25, S26, D38, D39
 - [x] (v3.1 revision) Migrations (14 December 2026, 20261214153912): ai_check_runs and ai_flag_reviews (RLS on, anon revoked, ESG lead SELECT), log_ai_check and record_flag_review; docs/supabase-setup.md updated
 - [x] (v3.1 revision) check-submission function (14 December 2026; stand-in checks in tools/ai-standin-check.js)
 - [x] (v3.1 revision) The AI panel on the review screen with the prefill, the data notice line and the About page at 3.1 (14 December 2026; screen test against a faked Supabase and a stand-in function: 27 of 27)
 - [ ] (v3.1 revision) fixtures/ai-check.sql and fixtures/ai-replies/; rows D4, D16, D17, D29, D33 to D43, S16, S19, S23, S24, R2, R3; refusal test half A and half B; verifier and reviewer
-- [ ] (v3.1 revision) Before launch: the privacy contact signs off sending answers to Anthropic (terms, transfer, notice line); who holds and pays for the Anthropic account
+- [ ] (v3.1 revision) Before launch: the privacy contact signs off sending answers to the AI provider chosen at AI setup (terms, transfer, notice line); who holds and pays for the provider account
 - [ ] Before launch (see Known issues): sign-off owner, A Path link, workbook final for the 2027 cycle
 - [ ] Before the first supplier wave: remove the mock Wave 1 seed (delete block at the end of fixtures/seed-wave1-28.sql, answers first)
 - [ ] Builder: upgrade the Supabase project to Pro in the dashboard before the first supplier wave; Free has no backups and pauses when idle
@@ -98,10 +103,11 @@ Reported by the builder on 16 November 2026: all builder checks (S1 to S12 on th
 16 November 2026, Claude Code, half A (database level, as the `anon` role the public API uses, all rolled back): read submissions REFUSED; read submission_answers REFUSED; insert into both REFUSED; update REFUSED; delete REFUSED; call create_submission REFUSED; call rls_auto_enable REFUSED; insert into storage.objects REFUSED (RLS); anon sees 0 objects and 0 buckets. The API-side attempt from this container was blocked by the network policy (supabase.co not reachable); repeat from the Deploy Preview side. [Rule: filled by Claude Code at half A and by the builder at half B: date, who, cell tried, result. Kept, never cleared. Any change to a rule re-runs both halves before the push.]
 
 ## Build decisions
+- (v3.1, 14 December 2026) The open item "create an Anthropic API key" is replaced by the AI setup list (spec v3.1 correction): the provider is the builder's choice at AI setup, so the item no longer names one. Nothing was ticked: the builder has not yet confirmed any AI setup item in this session.
 - (v3.1) Section S1 (company and country, contact name, title and email, EcoVadis answer and link) is never sent to the AI: submit writes contact details into S1-1 and S1-2, so check-submission leaves out every S1 row, in the database read and again in netlify/lib/ai-check.js. The AI can flag only S2 to S7.
 - (v3.1) Choosing Ask clarification or Ask for change with an empty Reason box and saved accepted or edited flags fills the box and saves nothing, with the line "Filled from your accepted and edited flags. Change it as you need, then choose the ask again."; the second click saves. Without such flags the asks behave as in v3.0.
 - (v3.1) "Reviewed flags" shows inside the AI panel, so only on undecided questionnaire suppliers, as the panel itself.
-- (v3.1) check-submission uses the official Anthropic SDK (@anthropic-ai/sdk) with structured output (a JSON schema for the flags), thinking off (between_tools) at low effort, no retries (maxRetries 0) and no server-side fallback to another model, because the rules say no retry and one model. The reply is still checked field by field.
+- (v3.1, superseded by the AI setup on 14 December 2026: the provider and model come from the builder, the model from `AI_MODEL`) check-submission uses the official Anthropic SDK (@anthropic-ai/sdk) with structured output (a JSON schema for the flags), thinking off (between_tools) at low effort, no retries (maxRetries 0) and no server-side fallback to another model, because the rules say no retry and one model. The reply is still checked field by field.
 - (v3.1) The two public Supabase values are read in one place, netlify/lib/supabase-public.js, used by dashboard-config and check-submission; dashboard-config behaves as before.
 - (v3.1) A saved flag's ai_text is the why sentence and the question, joined as "[why] Question: [question]"; each is cut at 490 characters so the two fit the 1,000 of ai_text.
 - Fonts load from Google Fonts only; in a blocked network the page falls back to Georgia and system sans.
@@ -139,7 +145,7 @@ Reported by the builder on 16 November 2026: all builder checks (S1 to S12 on th
 
 ## Known issues
 - (v3.1, 14 December 2026) check-submission gives the AI 8 seconds, to stay inside Netlify's default function time limit, so a slow reply is logged as failed and shows the failure message. If D39 on the Deploy Preview fails this way, the limit is the cause, not the rules.
-- (v3.1, 14 December 2026) This container cannot reach api.anthropic.com or supabase.co, so D38 and D39 and the end-to-end call run from the Deploy Preview.
+- (v3.1, 14 December 2026) This container cannot reach the AI provider (api.anthropic.com was tried) or supabase.co, so D38 and D39 and the end-to-end call run from the Deploy Preview.
 - Spec revised to v2.0 on 16 November 2026: CLAUDE.md and docs/checks.md regenerated by Project Governor.
 - Spec revised to v2.1 on 20 November 2026: CLAUDE.md and docs/checks.md regenerated by Project Governor; access-matrix.md and user-stories.md revised by the Access Architect (no bucket).
 - Before launch, not before build: the builder confirms whether Procurement or EHS and Sustainability signs off the page.
@@ -161,7 +167,11 @@ Reported by the builder on 16 November 2026: all builder checks (S1 to S12 on th
 - D27 (forced failure of the action insert) was never run: the builder accepted the structural evidence on 11 December 2026 (record_decision is one call with no exception handler, so a failed action insert undoes the decision).
 - With JavaScript off, or if dashboard.js fails to load, a dashboard page stays blank with no message (reviewer finding, 11 December 2026; minor). The builder decided on 11 December 2026 to keep it as it is: no noscript line.
 - Spec revised to v3.1 on 14 December 2026: CLAUDE.md and docs/checks.md regenerated by Project Governor; access-matrix.md and user-stories.md updated by the Access Architect (the AI check).
-- Before launch (v3.1): Anthropic processes the answers sent by the AI check outside Supabase and possibly outside the EU; the privacy contact confirms the provider's terms, the transfer basis and the notice line.
+- Before launch (v3.1): the AI provider processes the answers sent by the AI check outside Supabase and possibly outside the EU; the privacy contact confirms the provider's terms, the transfer basis and the notice line.
+- Spec v3.1 corrected on 14 December 2026 (the AI provider, model and caps set at AI setup, not in the spec): CLAUDE.md and docs/checks.md regenerated by Project Governor.
+- (v3.1, 14 December 2026) The built check-submission still names its provider and model in the code (Anthropic SDK, claude-sonnet-5-5) and has no per-person daily cap; it changes after AI setup (Remaining work), and until then no real AI call is made.
+- CLAUDE.md is 181 lines, over the 150-line target for Tier 3; the overflow candidates (Business Rules detail) move to docs/ at a later Governor run.
+- README.md is still the v1.0 file (not in the Governor's shape) and OWNER-CARD.md does not exist; both are for a later Governor run (the leftover branch claude/readme-for-humans holds an earlier README draft).
 [Rule: bugs, edge cases, and deferred fixes. One line each. Remove when resolved.]
 
 ## Backlog
