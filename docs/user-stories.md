@@ -1,7 +1,7 @@
 # User Stories: Supplier Sustainability Portal
 
-**Written against:** product-spec.md v3.0 · supabase-setup.md as of 20 November 2026 (full run)
-**Date:** 07 December 2026
+**Written against:** product-spec.md v3.1 · supabase-setup.md as of 09 December 2026 (full run, updated for v3.1 on 14 December 2026: the AI check stories and refusals 18 to 23)
+**Date:** 14 December 2026
 **Author:** Zyad Hatquai
 **Status:** Confirmed
 **Population pattern:** P1 public, stays anonymous (as in access-matrix.md)
@@ -20,7 +20,7 @@
 | procurement lead | Zyad Hatquai, z.hatquai@gmail.com | business | Log in, Change password, Procurement actions |
 | platform owner | Zyad Hatquai (own Supabase and Netlify accounts) | outside the app | Supabase and Netlify dashboards |
 
-No in-app admin in v3.0. The ESG lead as in-app admin is the v3.1 change (later list).
+No in-app admin. The ESG lead as in-app admin is on the Backlog (later list).
 
 ---
 
@@ -100,6 +100,21 @@ No in-app admin in v3.0. The ESG lead as in-app admin is the v3.1 change (later 
 - **As the ESG lead, I cannot change the wave settings in the tool.** `[programme_settings · update · ESG lead]` (= no)
   Acceptance: no settings screen exists; a direct update is refused; the platform owner changes them in the dashboard.
 
+### ESG lead: the AI check on the review screen (v3.1)
+
+- **As the ESG lead, I run Check with AI on an undecided questionnaire supplier, so that I see what may need a question before I decide.** `[the AI check · run · ESG lead]` (fn `check-submission`)
+  Acceptance: Zyad (sustainos.io) opens an undecided questionnaire supplier, clicks Check with AI, and sees at most 8 suggestions, each with the question, the kind as a word, a why sentence quoting the answer and a question to the supplier, or "Nothing to flag in this submission."; the button does not show on EcoVadis or decided suppliers; a direct call for a decided or superseded submission is refused.
+- **As the ESG lead, I accept, edit or dismiss each suggestion, so that only what I stand behind is kept.** `[ai_flag_reviews · create · ESG lead]` (fn `record_flag_review`)
+  Acceptance: Accept saves the flag as written; Edit saves the changed text; Dismiss needs a reason and saves it; each shows its state and date; a suggestion nobody acts on is not saved.
+- **As the ESG lead, my accepted and edited flags prefill the reason of an ask, so that I do not type them twice.** `[review_decisions · create · ESG lead]` (fn `record_decision`, unchanged)
+  Acceptance: after two accepted flags, choosing Ask clarification fills the Reason box with their texts; Zyad changes a word and saves; the decision holds the changed text.
+- **As the ESG lead, I see the flags I reviewed earlier on this supplier.** `[ai_flag_reviews · read · ESG lead]`
+  Acceptance: "Reviewed flags" lists every saved flag with the AI's text, the final text, the action, the reason for a dismissal, who and when.
+- **As the ESG lead, I can see that each run is logged, so that the use of the AI is on record.** `[ai_check_runs · read · ESG lead]`
+  Acceptance: each click adds one run row (who, when, which submission, model, outcome, flag count) readable through the API; the row holds no AI or supplier text.
+- **As the ESG lead, I cannot change or delete a saved flag or a run row.** `[ai_flag_reviews · update · ESG lead]` (= no)
+  Acceptance: a saved flag shows no buttons; a direct update or delete on either table is refused.
+
 ### procurement lead: Log in and Change password
 
 - **As the procurement lead, I log in with my email and password, so that I reach the actions screen.** `[profiles · read · procurement lead]` (own)
@@ -129,6 +144,11 @@ No in-app admin in v3.0. The ESG lead as in-app admin is the v3.1 change (later 
   Acceptance: the actions screen has no decision buttons; calling `record_decision` is refused.
 - **As the procurement lead, I cannot delete an action.** `[procurement_actions · delete · procurement lead]` (= no)
   Acceptance: no delete control; a direct delete is refused.
+
+- **As the procurement lead, I cannot run the AI check, so that the answers it reads stay with the ESG lead.** `[the AI check · run · procurement lead]` (= no)
+  Acceptance: the actions screen has no Check with AI button; a call to `check-submission` with Zyad's gmail.com login is refused and no run row is written.
+- **As the procurement lead, I cannot read a saved AI flag or the run log, because flags quote the supplier's answers.** `[ai_flag_reviews · read · procurement lead]` (= no)
+  Acceptance: direct reads of `ai_flag_reviews` and `ai_check_runs` return no rows; no flag appears anywhere on the actions screen; calling `record_flag_review` or `log_ai_check` is refused.
 
 ### a login with no profile (or a deactivated one)
 
@@ -167,12 +187,19 @@ The screen and API test list once the login and the rules are on. One line per `
 | 15 | a login with no active profile | read any table or call any function | nothing; "no access" on screen | every new table · read · no role |
 | 16 | anyone | delete any row | no delete anywhere | every table · delete · everyone |
 | 17 | anyone | change another person's password | not possible; only own, on the Change password screen | profiles · change own password |
+| 18 | a logged-out visitor | call `check-submission`, read `ai_flag_reviews` or `ai_check_runs`, call `record_flag_review` or `log_ai_check` | refused; no AI call, no row | the AI check · run · anon; ai_flag_reviews · read · anon; ai_check_runs · read · anon |
+| 19 | Zyad as procurement lead | run the AI check | refused before any read or AI call; no run row | the AI check · run · procurement lead |
+| 20 | Zyad as procurement lead | read saved flags or the run log; save a flag or a run | no rows; refused | ai_flag_reviews · read · procurement lead; ai_check_runs · read · procurement lead; ai_flag_reviews · create · procurement lead |
+| 21 | a login with no active profile | run the AI check, read or save flags or runs | refused; nothing | the AI check · run · no role |
+| 22 | Zyad as ESG lead | run the check on a decided, superseded or EcoVadis submission; save a flag on a decided submission, without a dismissal reason, unchanged as an edit, or twice | refused, nothing saved | the AI check · run · ESG lead (refused cases); ai_flag_reviews · create · ESG lead (refused cases) |
+| 23 | Zyad as ESG lead | change or delete a saved flag or a run row | refused | ai_flag_reviews · update · ESG lead; ai_check_runs · update · ESG lead |
 
 ---
 
 ## Later list (not this version)
 
-- **v3.1: the ESG lead as in-app admin** (builder, 07 December 2026): add users as ESG lead or procurement lead, reset passwords, and the rest of the admin list the builder confirms in that change (for example deactivate and reactivate a user, edit the wave settings, withdraw a wrong decision, replace a departed user's name). Needs the `is_admin` flag, the admin column of the matrix, a server function holding the secret key for the Auth admin actions, and the trigger that refuses a change to one's own role, admin flag or active status.
+- **The ESG lead as in-app admin** (builder, 07 December 2026; moved to the Backlog on 14 December 2026, when v3.1 became the AI check): add users as ESG lead or procurement lead, reset passwords, and the rest of the admin list the builder confirms in that change (for example deactivate and reactivate a user, edit the wave settings, withdraw a wrong decision, replace a departed user's name). Needs the `is_admin` flag, the admin column of the matrix, a server function holding the secret key for the Auth admin actions, and the trigger that refuses a change to one's own role, admin flag or active status.
 - Withdrawing or changing a review decision in the tool (today: the platform owner, in the dashboard).
 - A stored score, once the scoring is validated; reading an EcoVadis scorecard to fill in the questionnaire; procurement checks the EcoVadis links (spec Section 12).
 - A bot check on the public form (spec Section 15).
+- Draft a follow-up email to the supplier from the ESG lead's ask (builder, 14 December 2026).
