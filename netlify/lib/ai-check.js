@@ -4,6 +4,17 @@
 // The reply is kept only as flags in the fixed shape; every other field is dropped.
 'use strict';
 
+// The limits set at AI setup by the builder (14 December 2026), in one place.
+const LIMITS = {
+  answerTokens: 1500,    // answer cap
+  inputChars: 20000,     // input cap: the whole message sent to the AI (instructions, question text, answers, notes)
+  perPersonPerDay: 40,   // checks per person per Frankfurt calendar day, failed ones included
+  aiTimeoutMs: 8000,     // inside Netlify's 10 seconds, so a slow reply is still logged as failed
+  dayTimeZone: 'Europe/Berlin',
+};
+const TOO_LONG = 'This submission is too long for the AI check (more than ' + LIMITS.inputChars.toLocaleString('en-GB') + ' characters). Nothing was sent and nothing was saved.';
+const DAILY_CAP = "You have used today's " + LIMITS.perPersonPerDay + ' AI checks. Nothing was sent and nothing was saved. Please try again tomorrow.';
+
 const MAX_FLAGS = 8;
 const MAX_TEXT = 490; // the spec allows 500 per text; 490 keeps why plus question inside the 1,000 of ai_text
 const KINDS = ['missing', 'vague', 'inconsistent', 'risky'];
@@ -95,4 +106,4 @@ function readReply(text, questionIds) {
   return { flags };
 }
 
-module.exports = { sendable, SYSTEM, REPLY_SCHEMA, MAX_FLAGS, MAX_TEXT, KINDS, buildUserMessage, readReply };
+module.exports = { LIMITS, TOO_LONG, DAILY_CAP, sendable, SYSTEM, REPLY_SCHEMA, MAX_FLAGS, MAX_TEXT, KINDS, buildUserMessage, readReply };

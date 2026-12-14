@@ -6,7 +6,9 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
-const { makeHandler, MODEL } = require('../netlify/functions/check-submission.js');
+const { makeHandler } = require('../netlify/functions/check-submission.js');
+const ai = require('../netlify/lib/ai-check.js');
+const MODEL = 'stand-in-model-from-AI_MODEL'; // what AI_MODEL would hold; the code names no model
 
 const REPLIES = path.join(__dirname, '..', 'fixtures', 'ai-replies');
 const reply = (name) => fs.readFileSync(path.join(REPLIES, name), 'utf8');
@@ -31,6 +33,8 @@ const answers = S1.concat(IDS.map((q) => ({ question_id: q, response: q === 'S3-
 const roles = { esg: 'esg_lead', proc: 'procurement_lead', noprofile: null, inactive: null };
 
 let log; // what the stand-ins saw
+let usedToday = 0; // the caller's rows in ai_check_runs since the start of today
+let longAnswers = false;
 function db(token) {
   const q = (table) => {
     const st = { table, filters: {} };
@@ -38,12 +42,20 @@ function db(token) {
       select() { log.reads.push(table); return b; },
       eq(k, v) { st.filters[k] = v; return b; },
       limit() { return b; },
+      gte(k, v) { st.filters[k + '>='] = v; return b; },
       not() { return b; }, // the stand-in ignores this filter, so the second filter in ai-check.js is tested too
-      maybeSingle() { return Promise.resolve({ data: rows[st.filters.id] || null, error: null }); },
+      maybeSingle() {
+        if (table === 'profiles') return Promise.resolve({ data: roles[token] ? { id: 'profile-' + token } : null, error: null });
+        return Promise.resolve({ data: rows[st.filters.id] || null, error: null });
+      },
       then(res, rej) {
         let data = [];
         if (table === 'review_decisions') data = decided.has(st.filters.submission_id) ? [{ id: 'd' }] : [];
-        if (table === 'submission_answers') data = st.filters.submission_id === SUB ? answers : [];
+        if (table === 'submission_answers') data = st.filters.submission_id === SUB ? (longAnswers ? answers.map((a) => Object.assign({}, a, { evidence_note: 'x'.repeat(4000) })) : answers) : [];
+        if (table === 'ai_check_runs') {
+          log.capQuery = Object.assign({}, st.filters);
+          return Promise.resolve({ data: null, count: usedToday, error: null }).then(res, rej);
+        }
         return Promise.resolve({ data, error: null }).then(res, rej);
       },
     };
@@ -61,16 +73,20 @@ function db(token) {
 }
 
 function modelFrom(source) {
-  return async (system, user) => {
-    log.model.push({ system, user });
+  return async (model, system, user) => {
+    log.model.push({ model, system, user });
     if (source === 'timeout') throw Object.assign(new Error('timeout'), { name: 'APIConnectionTimeoutError' });
     return { text: reply(source), input_tokens: 900, output_tokens: 300 };
   };
 }
 
-async function call(token, submissionId, source) {
+async function call(token, submissionId, source, opts) {
+  opts = opts || {};
   log = { reads: [], runs: [], writes: [], model: [] };
-  const h = makeHandler({ db, model: modelFrom(source || 'three.json') });
+  usedToday = opts.used || 0;
+  longAnswers = !!opts.long;
+  const modelName = () => ('modelName' in opts ? opts.modelName : MODEL);
+  const h = makeHandler({ db, model: modelFrom(source || 'three.json'), modelName, now: () => Date.parse('2026-12-14T10:00:00Z') });
   const event = { httpMethod: 'POST', headers: token ? { authorization: 'Bearer ' + token } : {}, body: JSON.stringify({ submission_id: submissionId }) };
   const r = await h(event);
   return { status: r.statusCode, body: JSON.parse(r.body), log };
@@ -152,6 +168,65 @@ async function check(name, fn) {
       }
     });
   }
+  // S25: the model comes from AI_MODEL; without it nothing is sent and nothing is written.
+  await check('S25 no AI_MODEL: refused, no call, no row', async () => {
+    const r = await call('esg', SUB, 'three.json', { modelName: null });
+    assert.strictEqual(r.status, 500);
+    assert.strictEqual(r.body.error, 'We could not check this submission. Nothing was saved. Please try again.');
+    assert.strictEqual(r.log.model.length, 0, 'the AI saw a request');
+    assert.strictEqual(r.log.runs.length, 0, 'a run row was written');
+  });
+  await check('S25 the model sent and logged is the AI_MODEL value', async () => {
+    const r = await call('esg', SUB);
+    assert.strictEqual(r.log.model[0].model, MODEL);
+    assert.strictEqual(r.log.runs[0].p_model, MODEL);
+  });
+  // S26: the per-person daily cap, counted from the caller's own run rows since the start of the Frankfurt day.
+  await check('S26 the 40th check of the day runs', async () => {
+    const r = await call('esg', SUB, 'three.json', { used: 39 });
+    assert.strictEqual(r.status, 200);
+    assert.strictEqual(r.log.runs.length, 1);
+    assert.deepStrictEqual(r.log.capQuery, { created_by: 'profile-esg', 'created_at>=': '2026-12-13T23:00:00.000Z' });
+  });
+  await check('S26 above the daily cap: plain message, no call, no row', async () => {
+    const r = await call('esg', SUB, 'three.json', { used: 40 });
+    assert.strictEqual(r.status, 429);
+    assert.strictEqual(r.body.error, "You have used today's 40 AI checks. Nothing was sent and nothing was saved. Please try again tomorrow.");
+    assert.ok(!/[!—]/.test(r.body.error));
+    assert.strictEqual(r.log.model.length, 0, 'the AI saw a request');
+    assert.strictEqual(r.log.runs.length, 0, 'a run row was written');
+  });
+  await check('S26 one usage-log row per check, run facts only', async () => {
+    const r = await call('esg', SUB);
+    assert.strictEqual(r.log.runs.length, 1);
+    assert.deepStrictEqual(Object.keys(r.log.runs[0]).sort(), ['p_flag_count', 'p_input_tokens', 'p_model', 'p_outcome', 'p_output_tokens', 'p_submission_id']);
+    assert.strictEqual(r.log.runs[0].p_input_tokens, 900);
+    assert.strictEqual(r.log.runs[0].p_output_tokens, 300);
+  });
+  // The input cap (AI setup 4): the whole message to the AI, at most 20,000 characters.
+  await check('input cap: a normal submission is under 20,000 characters', async () => {
+    const r = await call('esg', SUB);
+    assert.ok(r.log.model[0].system.length + r.log.model[0].user.length <= ai.LIMITS.inputChars);
+  });
+  await check('input cap: above 20,000 characters, plain message, no call, no row', async () => {
+    const r = await call('esg', SUB, 'three.json', { long: true });
+    assert.strictEqual(r.status, 413);
+    assert.strictEqual(r.body.error, 'This submission is too long for the AI check (more than 20,000 characters). Nothing was sent and nothing was saved.');
+    assert.strictEqual(r.log.model.length, 0, 'the AI saw a request');
+    assert.strictEqual(r.log.runs.length, 0, 'a run row was written');
+  });
+  // The provider file is the only one naming the provider, its SDK or its key; no model id in the code.
+  await check('provider and model named in one place only', async () => {
+    const files = ['netlify/functions/check-submission.js', 'netlify/lib/ai-check.js', 'site/dashboard/review.js'];
+    for (const f of files) {
+      const t = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+      assert.ok(!/anthropic|ANTHROPIC_API_KEY|claude-/i.test(t), f + ' names the provider or a model');
+    }
+    const p = fs.readFileSync(path.join(__dirname, '..', 'netlify/lib/ai-provider.js'), 'utf8');
+    assert.ok(!/claude-[a-z]/.test(p), 'ai-provider.js names a model');
+    assert.ok(/process\.env\.AI_MODEL/.test(p));
+    assert.ok(!/between_tools/.test(p), 'a thinking setting the chosen model refuses');
+  });
   for (const [s, n] of results) console.log(s + '  ' + n);
   const failed = results.filter((r) => r[0] === 'FAIL').length;
   console.log(failed ? failed + ' failed' : 'all ' + results.length + ' passed');

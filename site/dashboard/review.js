@@ -372,10 +372,15 @@
           body: JSON.stringify({ submission_id: sub.id })
         });
       }).then(function (res) {
-        return res.json().then(function (body) { return { ok: res.ok, body: body }; });
+        return res.json().then(function (body) { return { ok: res.ok, status: res.status, body: body }; });
       }).then(function (r) {
         run.disabled = false; run.textContent = 'Check with AI';
         if (!r.ok || !r.body || !Array.isArray(r.body.flags)) {
+          // The two limits set at AI setup answer with their own plain message (shown as text, never HTML).
+          if ((r.status === 413 || r.status === 429) && r.body && typeof r.body.error === 'string') {
+            out.appendChild(el('p', { 'class': 'msg', role: 'alert', text: r.body.error }));
+            return;
+          }
           TCD.accessGone(ctx.db).then(function (gone) { if (!gone) out.appendChild(el('p', { 'class': 'msg', role: 'alert', text: CHECK_FAIL })); });
           return;
         }

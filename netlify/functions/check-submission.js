@@ -7,16 +7,13 @@
 // stores or logs the prompt or the reply, and never retries.
 'use strict';
 
-const Anthropic = require('@anthropic-ai/sdk');
 const { createClient } = require('@supabase/supabase-js');
 const { json, readBody } = require('../lib/http.js');
 const { supabaseUrl, publishableKey } = require('../lib/supabase-public.js');
 const ai = require('../lib/ai-check.js');
+const provider = require('../lib/ai-provider.js');
 const { questions } = require('../../site/js/questions.js');
 
-const MODEL = 'claude-sonnet-5-5'; // the one place the model is named
-const MAX_TOKENS = 1500;
-const AI_TIMEOUT_MS = 8000; // inside Netlify's default function time limit, so a slow reply is logged as failed
 const FAIL = 'We could not check this submission. Nothing was saved. Please try again.';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -36,23 +33,20 @@ function realDb(token) {
   });
 }
 
-// Returns { text, input_tokens, output_tokens }; text is null when the reply cannot be used.
-async function realModel(system, user) {
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY is not set');
-  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 0, timeout: AI_TIMEOUT_MS });
-  const r = await client.messages.create({
-    model: MODEL,
-    max_tokens: MAX_TOKENS,
-    thinking: { type: 'between_tools' },
-    output_config: { effort: 'low', format: { type: 'json_schema', schema: ai.REPLY_SCHEMA } },
-    system,
-    messages: [{ role: 'user', content: user }],
-  });
-  const usage = r.usage || {};
-  const text = r.stop_reason === 'end_turn'
-    ? r.content.filter((b) => b.type === 'text').map((b) => b.text).join('')
-    : null;
-  return { text, input_tokens: usage.input_tokens, output_tokens: usage.output_tokens };
+// The start of today in Frankfurt, as an ISO time, for the per-person daily cap.
+function offsetMs(tz, t) {
+  const name = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'longOffset' })
+    .formatToParts(new Date(t)).find((p) => p.type === 'timeZoneName').value; // GMT+01:00
+  const m = /GMT([+-])(\d{2}):?(\d{2})?/.exec(name);
+  return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] || 0)) * 60000 : 0;
+}
+function startOfDay(tz, now) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(new Date(now)).map((p) => [p.type, p.value]));
+  const midnightUtc = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
+  let t = midnightUtc - offsetMs(tz, midnightUtc);
+  t = midnightUtc - offsetMs(tz, t);
+  return new Date(t).toISOString();
 }
 
 function makeHandler(deps) {
@@ -69,6 +63,11 @@ function makeHandler(deps) {
     }
     const role = await db.rpc('dashboard_role');
     if (role.error || role.data !== 'esg_lead') return json(403, { error: 'Only the ESG lead can run this check.' });
+    const model = deps.modelName();
+    if (!model) {
+      console.error('check-submission: AI_MODEL is not set');
+      return json(500, { error: FAIL });
+    }
 
     // 2. Which submission, and may it be checked.
     const { data: body, error: bodyError } = readBody(event, 2048);
@@ -85,17 +84,29 @@ function makeHandler(deps) {
     if (dec.error) return json(500, { error: FAIL });
     if (dec.data.length) return json(409, { error: 'This submission cannot be checked.' });
 
+    // The per-person daily cap, counted from the caller's own rows in the usage log (failed runs count).
+    const me = await db.from('profiles').select('id').maybeSingle(); // RLS returns only the caller's own profile
+    if (me.error || !me.data) return json(500, { error: FAIL });
+    const used = await db.from('ai_check_runs').select('id', { count: 'exact', head: true })
+      .eq('created_by', me.data.id).gte('created_at', startOfDay(ai.LIMITS.dayTimeZone, deps.now()));
+    if (used.error || typeof used.count !== 'number') return json(500, { error: FAIL });
+    if (used.count >= ai.LIMITS.perPersonPerDay) return json(429, { error: ai.DAILY_CAP });
+
     // Section S1 (company, country, contact, EcoVadis) is never read for the AI, and dropped again in ai-check.js.
     const ans = await db.from('submission_answers').select('question_id, response, evidence_note').eq('submission_id', id).not('question_id', 'like', 'S1-%');
     if (ans.error) return json(500, { error: FAIL });
     const answers = ans.data.filter((a) => ai.sendable(a.question_id));
     const ids = answers.map((a) => a.question_id);
 
+    // The input cap: the whole message to the AI, refused above it with nothing sent and no row.
+    const user = ai.buildUserMessage(answers, questions);
+    if (ai.SYSTEM.length + user.length > ai.LIMITS.inputChars) return json(413, { error: ai.TOO_LONG });
+
     // 3. Ask the AI; keep only flags in the fixed shape.
     let reply = null;
     let usage = {};
     try {
-      const r = await deps.model(ai.SYSTEM, ai.buildUserMessage(answers, questions));
+      const r = await deps.model(model, ai.SYSTEM, user);
       usage = r;
       reply = ai.readReply(r.text, ids);
     } catch (e) {
@@ -106,7 +117,7 @@ function makeHandler(deps) {
     const tokens = (n) => (Number.isInteger(n) && n >= 0 ? n : null);
     const log = await db.rpc('log_ai_check', {
       p_submission_id: id,
-      p_model: MODEL,
+      p_model: model,
       p_outcome: outcome,
       p_flag_count: reply ? reply.flags.length : 0,
       p_input_tokens: tokens(usage.input_tokens),
@@ -123,5 +134,5 @@ function makeHandler(deps) {
 }
 
 exports.makeHandler = makeHandler;
-exports.MODEL = MODEL;
-exports.handler = makeHandler({ db: realDb, model: realModel });
+exports.startOfDay = startOfDay;
+exports.handler = makeHandler({ db: realDb, model: provider.callModel, modelName: provider.modelName, now: () => Date.now() });
