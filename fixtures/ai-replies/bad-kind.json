@@ -1,0 +1,16 @@
+{
+ "flags": [
+  {
+   "question_id": "S3-2",
+   "kind": "risky",
+   "why": "The supplier answers \"Yes\" to PFAS use but the roadmap is empty.",
+   "question": "What is your timeline to phase out PFAS?"
+  },
+  {
+   "question_id": "S3-3",
+   "kind": "excellent",
+   "why": "Looks great.",
+   "question": "None."
+  }
+ ]
+}
