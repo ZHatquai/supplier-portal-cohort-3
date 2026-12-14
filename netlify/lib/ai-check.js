@@ -7,6 +7,10 @@
 const MAX_FLAGS = 8;
 const MAX_TEXT = 490; // the spec allows 500 per text; 490 keeps why plus question inside the 1,000 of ai_text
 const KINDS = ['missing', 'vague', 'inconsistent', 'risky'];
+// Section S1 is never sent: S1-1 and S1-2 hold the company name, country, contact name, title and email
+// (composed by submit from the confirmed fields), S1-3 and S1-4 the EcoVadis answer and link.
+const NEVER_SENT = /^S1-/;
+function sendable(questionId) { return typeof questionId === 'string' && !NEVER_SENT.test(questionId); }
 
 const SYSTEM = [
   'You help the ESG lead of The Corporate read one supplier\'s sustainability questionnaire.',
@@ -47,7 +51,7 @@ const REPLY_SCHEMA = {
 // answers: rows of { question_id, response, evidence_note } from submission_answers.
 // questions: the question list (site/js/questions.js), for the question text.
 function buildUserMessage(answers, questions) {
-  const byId = new Map(answers.map((a) => [a.question_id, a]));
+  const byId = new Map(answers.filter((a) => sendable(a.question_id)).map((a) => [a.question_id, a]));
   const items = questions
     .filter((q) => byId.has(q.id))
     .map((q) => {
@@ -75,7 +79,7 @@ function readReply(text, questionIds) {
   let data;
   try { data = JSON.parse(text.trim()); } catch (e) { return null; }
   if (!data || typeof data !== 'object' || !Array.isArray(data.flags)) return null;
-  const ids = new Set(questionIds);
+  const ids = new Set(questionIds.filter(sendable));
   const flags = [];
   for (const f of data.flags) {
     if (flags.length >= MAX_FLAGS) break;
@@ -91,4 +95,4 @@ function readReply(text, questionIds) {
   return { flags };
 }
 
-module.exports = { SYSTEM, REPLY_SCHEMA, MAX_FLAGS, MAX_TEXT, KINDS, buildUserMessage, readReply };
+module.exports = { sendable, SYSTEM, REPLY_SCHEMA, MAX_FLAGS, MAX_TEXT, KINDS, buildUserMessage, readReply };

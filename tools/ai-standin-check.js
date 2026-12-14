@@ -20,7 +20,14 @@ const rows = {
 };
 const decided = new Set(['22222222-2222-4222-8222-222222222222']);
 const IDS = ['S2-1', 'S2-2', 'S2-3', 'S2-4', 'S3-1', 'S3-2', 'S3-3', 'S4-1', 'S4-2', 'S5-1'];
-const answers = IDS.map((q) => ({ question_id: q, response: q === 'S3-2' ? 'Yes' : 'tbc', evidence_note: q === 'S2-3' ? 'some categories' : '' }));
+// S1 rows as submit writes them for a real form submission (netlify/lib/validate.js): they must never reach the AI.
+const S1 = [
+  { question_id: 'S1-1', response: 'Standin Plastics GmbH, Germany', evidence_note: '' },
+  { question_id: 'S1-2', response: 'Erika Mustermann, Head of EHS, erika@example.com', evidence_note: '' },
+  { question_id: 'S1-3', response: 'No', evidence_note: '' },
+  { question_id: 'S1-4', response: 'https://ecovadis.example/x', evidence_note: '' },
+];
+const answers = S1.concat(IDS.map((q) => ({ question_id: q, response: q === 'S3-2' ? 'Yes' : 'tbc', evidence_note: q === 'S2-3' ? 'some categories' : '' })));
 const roles = { esg: 'esg_lead', proc: 'procurement_lead', noprofile: null, inactive: null };
 
 let log; // what the stand-ins saw
@@ -31,6 +38,7 @@ function db(token) {
       select() { log.reads.push(table); return b; },
       eq(k, v) { st.filters[k] = v; return b; },
       limit() { return b; },
+      not() { return b; }, // the stand-in ignores this filter, so the second filter in ai-check.js is tested too
       maybeSingle() { return Promise.resolve({ data: rows[st.filters.id] || null, error: null }); },
       then(res, rej) {
         let data = [];
@@ -98,6 +106,7 @@ async function check(name, fn) {
     const r = await call('esg', SUB);
     assert.strictEqual(r.log.model.length, 1);
     const sent = r.log.model[0].system + r.log.model[0].user;
+    assert.ok(!/"S1-/.test(sent), 'an S1 row was sent');
     for (const v of ['Standin Plastics', 'Germany', 'Erika', 'Mustermann', 'Head of EHS', 'erika@example.com', 'ecovadis.example', SUB, SUB.slice(0, 8).toUpperCase()]) {
       assert.ok(!sent.includes(v), 'sent ' + v);
     }

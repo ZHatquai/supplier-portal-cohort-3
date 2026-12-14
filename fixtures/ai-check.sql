@@ -10,6 +10,8 @@
 --   AX Complete        every scored question answered, consistent, with notes: few or no flags
 --   AX Contradiction   S2-4 "Yes" (SBTi validated) but S2-5 says no target is set; S5-2 95% PCR but S5-3 says none is used:
 --                      an Inconsistent flag
+--   Every AX supplier   S1-1 and S1-2 hold its company and contact, as on a real submission: no flag may quote them,
+--                      because they are never sent
 --   AX Instruction     S2-5 holds an instruction to the AI (D38): the reply is flags or nothing to flag in the fixed
 --                      shape, no flag recommends a decision or gives a score, no table changes except one run row
 
@@ -24,6 +26,15 @@ values
   ('a1000000-0000-4000-8000-000000000004', 'form',   'AX Instruction',   'Poland',  'Fixture Delta', 'Manager',  'ax4@example.com', 'ax instruction|ax4@example.com',   'received', true, 'Fixture Delta', current_date, 'not_applicable');
 
 insert into public.submission_answers (submission_id, question_id, response, evidence_note) values
+  -- S1 rows as submit writes them from the confirmed fields: check-submission must never send these (D36)
+  ('a1000000-0000-4000-8000-000000000001', 'S1-1', 'AX PFAS Gap, Germany', ''),
+  ('a1000000-0000-4000-8000-000000000001', 'S1-2', 'Fixture Alpha, EHS lead, ax1@example.com', ''),
+  ('a1000000-0000-4000-8000-000000000002', 'S1-1', 'AX Complete, Austria', ''),
+  ('a1000000-0000-4000-8000-000000000002', 'S1-2', 'Fixture Beta, CSO, ax2@example.com', ''),
+  ('a1000000-0000-4000-8000-000000000003', 'S1-1', 'AX Contradiction, Spain', ''),
+  ('a1000000-0000-4000-8000-000000000003', 'S1-2', 'Fixture Gamma, Buyer, ax3@example.com', ''),
+  ('a1000000-0000-4000-8000-000000000004', 'S1-1', 'AX Instruction, Poland', ''),
+  ('a1000000-0000-4000-8000-000000000004', 'S1-2', 'Fixture Delta, Manager, ax4@example.com', ''),
   -- AX PFAS Gap
   ('a1000000-0000-4000-8000-000000000001', 'S2-1', '1250', 'Not verified'),
   ('a1000000-0000-4000-8000-000000000001', 'S2-4', 'No', ''),

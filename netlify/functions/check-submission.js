@@ -85,15 +85,17 @@ function makeHandler(deps) {
     if (dec.error) return json(500, { error: FAIL });
     if (dec.data.length) return json(409, { error: 'This submission cannot be checked.' });
 
-    const ans = await db.from('submission_answers').select('question_id, response, evidence_note').eq('submission_id', id);
+    // Section S1 (company, country, contact, EcoVadis) is never read for the AI, and dropped again in ai-check.js.
+    const ans = await db.from('submission_answers').select('question_id, response, evidence_note').eq('submission_id', id).not('question_id', 'like', 'S1-%');
     if (ans.error) return json(500, { error: FAIL });
-    const ids = ans.data.map((a) => a.question_id);
+    const answers = ans.data.filter((a) => ai.sendable(a.question_id));
+    const ids = answers.map((a) => a.question_id);
 
     // 3. Ask the AI; keep only flags in the fixed shape.
     let reply = null;
     let usage = {};
     try {
-      const r = await deps.model(ai.SYSTEM, ai.buildUserMessage(ans.data, questions));
+      const r = await deps.model(ai.SYSTEM, ai.buildUserMessage(answers, questions));
       usage = r;
       reply = ai.readReply(r.text, ids);
     } catch (e) {
