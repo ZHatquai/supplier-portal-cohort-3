@@ -32,7 +32,7 @@ Session 7 (11 December 2026): the builder ran the 22-step list on the Deploy Pre
 - [ ] (v3.1 revision) Builder: create an Anthropic API key and add it in Netlify as ANTHROPIC_API_KEY (secret), then redeploy; needed for D38, D39 and the builder's AI rows
 - [x] (v3.1 revision) Migrations (14 December 2026, 20261214153912): ai_check_runs and ai_flag_reviews (RLS on, anon revoked, ESG lead SELECT), log_ai_check and record_flag_review; docs/supabase-setup.md updated
 - [x] (v3.1 revision) check-submission function (14 December 2026; stand-in checks in tools/ai-standin-check.js)
-- [ ] (v3.1 revision) The AI panel on the review screen with the prefill, the data notice and About page lines (version 3.1)
+- [x] (v3.1 revision) The AI panel on the review screen with the prefill, the data notice line and the About page at 3.1 (14 December 2026; screen test against a faked Supabase and a stand-in function: 27 of 27)
 - [ ] (v3.1 revision) fixtures/ai-check.sql and fixtures/ai-replies/; rows D4, D16, D17, D29, D33 to D43, S16, S19, S23, S24, R2, R3; refusal test half A and half B; verifier and reviewer
 - [ ] (v3.1 revision) Before launch: the privacy contact signs off sending answers to Anthropic (terms, transfer, notice line); who holds and pays for the Anthropic account
 - [ ] Before launch (see Known issues): sign-off owner, A Path link, workbook final for the 2027 cycle
@@ -94,6 +94,8 @@ Reported by the builder on 16 November 2026: all builder checks (S1 to S12 on th
 16 November 2026, Claude Code, half A (database level, as the `anon` role the public API uses, all rolled back): read submissions REFUSED; read submission_answers REFUSED; insert into both REFUSED; update REFUSED; delete REFUSED; call create_submission REFUSED; call rls_auto_enable REFUSED; insert into storage.objects REFUSED (RLS); anon sees 0 objects and 0 buckets. The API-side attempt from this container was blocked by the network policy (supabase.co not reachable); repeat from the Deploy Preview side. [Rule: filled by Claude Code at half A and by the builder at half B: date, who, cell tried, result. Kept, never cleared. Any change to a rule re-runs both halves before the push.]
 
 ## Build decisions
+- (v3.1) Choosing Ask clarification or Ask for change with an empty Reason box and saved accepted or edited flags fills the box and saves nothing, with the line "Filled from your accepted and edited flags. Change it as you need, then choose the ask again."; the second click saves. Without such flags the asks behave as in v3.0.
+- (v3.1) "Reviewed flags" shows inside the AI panel, so only on undecided questionnaire suppliers, as the panel itself.
 - (v3.1) check-submission uses the official Anthropic SDK (@anthropic-ai/sdk) with structured output (a JSON schema for the flags), thinking off (between_tools) at low effort, no retries (maxRetries 0) and no server-side fallback to another model, because the rules say no retry and one model. The reply is still checked field by field.
 - (v3.1) The two public Supabase values are read in one place, netlify/lib/supabase-public.js, used by dashboard-config and check-submission; dashboard-config behaves as before.
 - (v3.1) A saved flag's ai_text is the why sentence and the question, joined as "[why] Question: [question]"; each is cut at 490 characters so the two fit the 1,000 of ai_text.
