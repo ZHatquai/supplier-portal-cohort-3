@@ -10,7 +10,7 @@
 **Supabase project:** created by the builder on 16 November 2026: "the-corporate-sustainability", ref huahhrvlvkqktvvimylo, URL https://huahhrvlvkqktvvimylo.supabase.co, eu-central-1 (Frankfurt), Free plan [Rule: the only place project existence is recorded]
 
 ## Plan for this session
-Session 8 (14 December 2026), lane: change, v3.1 the AI check (the builder's first request). Done in this session: intent note docs/intent-2026-12-14.md; Tool Architect Iteration Mode (spec v3.1, confirmed by the builder 14 December 2026); Access Architect update (access-matrix.md and user-stories.md); Project Governor Iteration Mode (CLAUDE.md, docs/checks.md). The build plan for v3.1 is proposed in the draft pull request and awaits the builder's approval; no code and no database change before it.
+Session 8 (14 December 2026), lane: change, v3.1 the AI check (the builder's first request). Done in this session: intent note docs/intent-2026-12-14.md; Tool Architect Iteration Mode (spec v3.1, confirmed by the builder 14 December 2026); Access Architect update (access-matrix.md and user-stories.md); Project Governor Iteration Mode (CLAUDE.md, docs/checks.md). Build plan approved by the builder on 14 December 2026: 1. migration v3_1 (ai_check_runs, ai_flag_reviews, log_ai_check, record_flag_review), supabase-setup.md; 2. check-submission with a stand-in AI; 3. the review screen's AI panel, the prefill, data notice and About lines; 4. fixtures, checks, refusal half A, verifier; 5. D38 and D39 once ANTHROPIC_API_KEY exists; 6. builder rows on the Deploy Preview, reviewer.
 [Rule: Claude Code opens in plan mode, states the lane, proposes the plan and writes the approved plan here (3 to 8 lines). Replaced each session.]
 
 ## Current state
