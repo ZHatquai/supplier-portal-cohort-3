@@ -1,6 +1,6 @@
 # Supabase Setup: the-corporate-sustainability
 
-**Last updated:** 14 December 2026, session 8 (spec v3.1)
+**Last updated:** 15 December 2026, session 9 (spec v3.1, corrected 14 December 2026)
 **Readable record since:** 16 November 2026. The migration files in supabase/migrations/ are what rebuilds this database; this file describes it.
 
 ## 1. Project
@@ -213,8 +213,11 @@ None since v2.1. The tool stores no file: an uploaded workbook is read in memory
 | SUPABASE_ANON_KEY | dashboard-config, which returns it to the dashboard pages, and (v3.1) check-submission, which reads as the caller with it; refused if it holds a secret key | Netlify env (extension, no prefix); value = publishable key | public |
 | SUPABASE_SERVICE_ROLE_KEY | submit only | Netlify env (locked; Builds, Functions, Runtime); value = secret key | secret |
 | SUPABASE_DATABASE_URL | submit only, as a last fallback for the project address (an https value only; a database connection string is never used) | Netlify env (extension) | secret |
-| ANTHROPIC_API_KEY (v3.1) | check-submission only | Netlify env, added by hand by the builder (Contains secret values); a redeploy after adding it | secret |
+| ANTHROPIC_API_KEY (v3.1) | check-submission only (read in netlify/lib/ai-provider.js) | Netlify env, added by hand by the builder (Contains secret values); a redeploy after adding it | secret |
+| AI_MODEL (v3.1) | check-submission only (through netlify/lib/ai-provider.js): the model id, never written in the code | Netlify env, added by hand by the builder at AI setup (claude-haiku-5-5 since 14 December 2026) | public (not secret) |
 | SUPABASE_JWT_SECRET | nothing: no code reads it | Netlify env (extension) | secret |
+
+Seen 15 December 2026 (Claude Code, through dashboard-config on the live site and the Deploy Preview of pull request 11): SUPABASE_ANON_KEY holds the legacy anon key (an `eyJ` token whose role is anon), not the `sb_publishable_` key this table expects. It is public by design and the rules hold with it (D16), so nothing leaks; but the record that the keys start with sb_ does not hold for this variable, and whether SUPABASE_SERVICE_ROLE_KEY is also a legacy value cannot be seen from here. A handover item: the builder sets SUPABASE_ANON_KEY to the publishable key (and checks the secret key's form) in Netlify, then a redeploy.
 
 Verified 09 December 2026 from the builder's Netlify screen, after the extension was reconnected with no prefix: the five names above, and no VITE_ name. The functions still accept VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY as fallbacks if the extension is ever reconnected with that prefix; no VITE_ prefix is ever used for a secret.
 
