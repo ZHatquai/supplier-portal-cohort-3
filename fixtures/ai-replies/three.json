@@ -1,0 +1,22 @@
+{
+ "flags": [
+  {
+   "question_id": "S3-2",
+   "kind": "risky",
+   "why": "The supplier answers \"Yes\" to PFAS use but the roadmap is empty.",
+   "question": "What is your timeline to phase out PFAS?"
+  },
+  {
+   "question_id": "S3-3",
+   "kind": "missing",
+   "why": "The PFAS phase-out roadmap is empty.",
+   "question": "Can you share your phase-out roadmap?"
+  },
+  {
+   "question_id": "S2-3",
+   "kind": "vague",
+   "why": "The note says \"some categories\" without naming them.",
+   "question": "Which Scope 3 categories are included?"
+  }
+ ]
+}

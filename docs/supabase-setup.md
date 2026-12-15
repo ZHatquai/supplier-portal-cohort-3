@@ -1,6 +1,6 @@
 # Supabase Setup: the-corporate-sustainability
 
-**Last updated:** 09 December 2026, session 6 (spec v3.0)
+**Last updated:** 15 December 2026, session 9 (spec v3.1, corrected 14 December 2026)
 **Readable record since:** 16 November 2026. The migration files in supabase/migrations/ are what rebuilds this database; this file describes it.
 
 ## 1. Project
@@ -100,7 +100,38 @@ Seeded 09 December 2026: z.hatquai@sustainos.io as esg_lead and z.hatquai@gmail.
 
 Seeded: Wave 1, 50 invited, target 43. The platform owner edits it in the Table Editor; no screen does.
 
-Grants: `anon` and `public` hold no grants on any table. Since v3.0 `authenticated` holds SELECT only (profiles, submissions, submission_answers, review_decisions, procurement_actions, programme_settings), with the rows decided by the policies in section 3; no INSERT, UPDATE or DELETE grant exists on any table. `service_role` keeps the defaults and is used only by the Netlify functions.
+### ai_check_runs (v3.1; run facts only, final when written)
+| Field | Type | Constraint / default | Notes |
+|---|---|---|---|
+| id | uuid | primary key, default gen_random_uuid() | |
+| submission_id | uuid | not null, FK to submissions.id | indexed |
+| model | text | not null, 1 to 100 | the model name the function used |
+| outcome | text | not null, one of flags, nothing_to_flag, failed | |
+| flag_count | smallint | not null, 0 to 8; check outcome_matches_count (flags: at least 1; otherwise 0) | |
+| input_tokens, output_tokens | integer | at least 0, may be empty (a failed run) | |
+| created_by | uuid | not null, FK to profiles.id | the ESG lead who clicked |
+| created_at | timestamptz | default now() | |
+
+No column holds the prompt, the reply or any answer text.
+
+### ai_flag_reviews (v3.1; one row per flag the ESG lead acted on, final when saved)
+| Field | Type | Constraint / default | Notes |
+|---|---|---|---|
+| id | uuid | primary key, default gen_random_uuid() | |
+| submission_id | uuid | not null, FK to submissions.id | indexed |
+| run_id | uuid | not null, FK to ai_check_runs.id | |
+| question_id | text | not null, S1-1 to S7-5 pattern | must be a question of this submission (checked by record_flag_review) |
+| kind | text | not null, one of missing, vague, inconsistent, risky | |
+| ai_text | text | not null, 1 to 1,000 | the AI's suggestion as shown (why and question) |
+| final_text | text | at most 1,000 | accepted: equals ai_text; edited: 1 to 1,000 and different; dismissed: empty |
+| action | text | not null, one of accepted, edited, dismissed | check action_fields |
+| dismiss_reason | text | 1 to 1,000 for dismissed, empty otherwise | |
+| created_by | uuid | not null, FK to profiles.id | |
+| created_at | timestamptz | default now() | |
+
+Unique once_per_run (run_id, question_id, kind, ai_text): the same flag of a run is saved once.
+
+Grants: `anon` and `public` hold no grants on any table. Since v3.0 `authenticated` holds SELECT only (profiles, submissions, submission_answers, review_decisions, procurement_actions, programme_settings; since v3.1 also ai_check_runs and ai_flag_reviews), with the rows decided by the policies in section 3; no INSERT, UPDATE or DELETE grant exists on any table. `service_role` keeps the defaults and is used only by the Netlify functions.
 
 ## 3. Rules (per table, one line per rule, with its mechanism)
 
@@ -127,6 +158,12 @@ RLS is enabled on every table. `anon` has no policy and no grant anywhere. Polic
 | profiles | each reads only their own active profile | policy profiles_select_own | #23 | built, tested |
 | profiles | a new login links to its profile by email | trigger link_login_to_profile on auth.users | #25 | built, tested |
 | every table, every function | a login with no active profile reaches nothing | dashboard_role() returns nothing; default deny | #26 | built, tested |
+| ai_check_runs | the AI check is run by the ESG lead only, on a received, undecided questionnaire submission | the check-submission function (caller's token, publishable key, dashboard_role() first) | #29, #30 | built 14 Dec 2026 |
+| ai_check_runs | a run is logged only by the ESG lead, as the caller, through the function | log_ai_check (definer) | #31 | built |
+| ai_check_runs | ESG lead reads every run; procurement and anon read nothing | policy ai_check_runs_select_esg; no other policy | #32, #35, #38 | built |
+| ai_flag_reviews | a flag is saved only when the ESG lead accepts, edits or dismisses it | record_flag_review (definer); procurement refused by its first check | #33, #36 | built |
+| ai_flag_reviews | ESG lead reads every saved flag; procurement and anon read nothing | policy ai_flag_reviews_select_esg; no other policy | #34, #35, #38 | built |
+| ai_check_runs, ai_flag_reviews | update and delete for everyone | no policy, no grant | #37 | built |
 | Auth | own password change; sign-ups off | Supabase Auth, dashboard settings (the builder) | #27, #28 | pending: Auth settings and logins are the builder's step |
 
 ## 4. Triggers
@@ -152,6 +189,9 @@ RLS is enabled on every table. `anon` has no policy and no grant anywhere. Polic
 | public.advance_action(action, to_status) | definer, search_path fixed | authenticated (revoked from public, anon) | signed in; active procurement lead; the move is open to sent_to_supplier or sent_to_supplier to resubmitted | sets status, the date and who; returns status and dates |
 | public.procurement_action_list() | definer, stable, search_path fixed | authenticated (revoked from public, anon) | active procurement lead, else raises | each action with company name, contact name, contact email and the decision's reason only |
 | public.procurement_counts() | definer, stable, search_path fixed | authenticated (revoked from public, anon) | active procurement lead, else raises | received total, by route, and received with no decision: numbers only |
+| check-submission (Netlify Function, v3.1) | no Supabase secret key: the caller's token with the publishable key | the ESG lead's dashboard | POST only; a bearer token; dashboard_role() = esg_lead; the submission is received, route form or upload, no decision | reads the answers as the caller, calls the AI, validates the reply, logs the run through log_ai_check; returns flags only |
+| public.log_ai_check(submission, model, outcome, flag_count, input_tokens, output_tokens) | definer, search_path '' | authenticated (revoked from public, anon) | signed in; active ESG lead; submission received, route form or upload, no decision; outcome and count consistent | inserts one ai_check_runs row, returns its id |
+| public.record_flag_review(run, question_id, kind, ai_text, action, final_text, dismiss_reason) | definer, search_path '' | authenticated (revoked from public, anon) | signed in; active ESG lead; the run exists and is the caller's; submission received, questionnaire, undecided; question is one of the submission's; kind; texts and the action's fields | inserts one ai_flag_reviews row, returns its id and date |
 | public.set_updated_at() | invoker, search_path fixed | triggers only (execute revoked from public, anon, authenticated) | | sets updated_at |
 | public.rls_auto_enable() | definer (platform-created) | nobody through the API (execute revoked from public, anon, authenticated) | | the ensure_rls event trigger's function |
 
@@ -169,11 +209,15 @@ None since v2.1. The tool stores no file: an uploaded workbook is read in memory
 
 | Name | Read by | Set where | Public or secret |
 |---|---|---|---|
-| SUPABASE_URL | submit and dashboard-config (project address; dashboard-config returns its origin to the dashboard pages) | Netlify env (set before the extension, same project address) | public |
-| SUPABASE_ANON_KEY | dashboard-config only, which returns it to the dashboard pages; refused if it holds a secret key | Netlify env (extension, no prefix); value = publishable key | public |
+| SUPABASE_URL | submit, dashboard-config and (v3.1) check-submission (project address; dashboard-config returns its origin to the dashboard pages) | Netlify env (set before the extension, same project address) | public |
+| SUPABASE_ANON_KEY | dashboard-config, which returns it to the dashboard pages, and (v3.1) check-submission, which reads as the caller with it; refused if it holds a secret key | Netlify env (extension, no prefix); value = publishable key | public |
 | SUPABASE_SERVICE_ROLE_KEY | submit only | Netlify env (locked; Builds, Functions, Runtime); value = secret key | secret |
 | SUPABASE_DATABASE_URL | submit only, as a last fallback for the project address (an https value only; a database connection string is never used) | Netlify env (extension) | secret |
+| ANTHROPIC_API_KEY (v3.1) | check-submission only (read in netlify/lib/ai-provider.js) | Netlify env, added by hand by the builder (Contains secret values); a redeploy after adding it | secret |
+| AI_MODEL (v3.1) | check-submission only (through netlify/lib/ai-provider.js): the model id, never written in the code | Netlify env, added by hand by the builder at AI setup (claude-haiku-5-5 since 14 December 2026) | public (not secret) |
 | SUPABASE_JWT_SECRET | nothing: no code reads it | Netlify env (extension) | secret |
+
+Seen 15 December 2026 (Claude Code, through dashboard-config on the live site and the Deploy Preview of pull request 11): SUPABASE_ANON_KEY holds the legacy anon key (an `eyJ` token whose role is anon), not the `sb_publishable_` key this table expects. It is public by design and the rules hold with it (D16), so nothing leaks; but the record that the keys start with sb_ does not hold for this variable, and whether SUPABASE_SERVICE_ROLE_KEY is also a legacy value cannot be seen from here. A handover item: the builder sets SUPABASE_ANON_KEY to the publishable key (and checks the secret key's form) in Netlify, then a redeploy.
 
 Verified 09 December 2026 from the builder's Netlify screen, after the extension was reconnected with no prefix: the five names above, and no VITE_ name. The functions still accept VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY as fallbacks if the extension is ever reconnected with that prefix; no VITE_ prefix is ever used for a secret.
 
@@ -201,3 +245,4 @@ Verified 09 December 2026 from the builder's Netlify screen, after the extension
 | 4 | 20 November 2026 | supabase/migrations/20261120163509_v2_1_no_file_storage.sql | check upload_has_file replaced by file_path_unused (file_path always null); create_submission no longer writes file_path; no table or column dropped or renamed (one check replaced) |
 | 6 | 09 December 2026 | supabase/migrations/20261209152752_v3_0_profiles_and_dashboard_role.sql | table profiles (seeded by email) with RLS and an own-row SELECT policy; dashboard_role(); trigger link_login_to_profile on auth.users; additive |
 | 6 | 09 December 2026 | supabase/migrations/20261209152834_v3_0_decisions_actions_settings_and_rules.sql | tables review_decisions, procurement_actions, programme_settings (seeded Wave 1, 50, 43) with RLS; SELECT policies for the signed-in roles; SELECT grants to authenticated; functions record_decision, advance_action, procurement_action_list, procurement_counts; additive |
+| 8 | 14 December 2026 | supabase/migrations/20261214153912_v3_1_ai_check_runs_and_flag_reviews.sql | tables ai_check_runs and ai_flag_reviews with RLS on, anon/public revoked, authenticated SELECT only; policies ai_check_runs_select_esg and ai_flag_reviews_select_esg; functions log_ai_check and record_flag_review (definer, authenticated only) |

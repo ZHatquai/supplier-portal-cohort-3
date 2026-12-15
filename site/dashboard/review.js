@@ -1,5 +1,7 @@
-/* ESG lead review screen (v3.0). Reads as the signed-in ESG lead (RLS filters every read); records a decision only
-   through the record_decision database function. Everything drawn from the database is set with textContent. */
+/* ESG lead review screen (v3.0, v3.1). Reads as the signed-in ESG lead (RLS filters every read); records a decision only
+   through the record_decision database function, and (v3.1) a flag only through record_flag_review. The AI check runs
+   only on the ESG lead's click, through the check-submission function. Everything drawn from the database or the AI
+   is set with textContent, never as HTML. */
 (function () {
   'use strict';
 
@@ -43,7 +45,8 @@
       fetchAll(function () { return db.from('submissions').select('id, route, company_name, company_country, contact_name, contact_title, contact_email, ecovadis_link, created_at').eq('status', 'received').order('created_at', { ascending: false }).order('id'); }),
       fetchAll(function () { return db.from('submission_answers').select('submission_id, question_id, response').in('question_id', SCORED_IDS).order('submission_id').order('question_id'); }),
       fetchAll(function () { return db.from('review_decisions').select('id, submission_id, decision, reason, created_by, created_at').order('id'); }),
-      fetchAll(function () { return db.from('procurement_actions').select('id, submission_id, action, status').order('id'); })
+      fetchAll(function () { return db.from('procurement_actions').select('id, submission_id, action, status').order('id'); }),
+      fetchAll(function () { return db.from('ai_flag_reviews').select('id, submission_id, question_id, kind, ai_text, final_text, action, dismiss_reason, created_by, created_at').order('created_at').order('id'); })
     ]).then(function (r) {
       if (r[0].error) throw r[0].error;
       if (r[1].error) throw r[1].error;
@@ -56,6 +59,8 @@
       r[4].forEach(function (d) { state.decisions[d.submission_id] = d; });
       state.actions = {};
       r[5].forEach(function (a) { state.actions[a.submission_id] = a; });
+      state.flags = {};
+      r[6].forEach(function (f) { (state.flags[f.submission_id] = state.flags[f.submission_id] || []).push(f); });
     });
   }
 
@@ -138,6 +143,8 @@
       d.appendChild(allAnswers(sub));
     }
 
+    if (sub.route !== 'ecovadis' && !dec) d.appendChild(aiPanel(sub));
+
     d.appendChild(el('h3', { text: 'Decision' }));
     if (dec) {
       var act = state.actions[sub.id];
@@ -192,6 +199,7 @@
     var label = el('label', { 'for': 'reason-' + sub.id, 'class': 'meta', text: 'Reason (up to 2,000 characters). Required for the two asks: write what the supplier should clarify or change.' });
     var ta = el('textarea', { 'class': 'reason', id: 'reason-' + sub.id, maxlength: '2000' });
     var err = el('p', { 'class': 'msg', role: 'alert', hidden: 'hidden' });
+    var note = el('p', { 'class': 'meta', role: 'status', hidden: 'hidden', text: 'Filled from your accepted and edited flags. Change it as you need, then choose the ask again.' });
     var btns = el('div', { 'class': 'btns' });
     var buttons = [];
 
@@ -199,6 +207,12 @@
     function submit(kind) {
       err.hidden = true;
       var reason = ta.value.trim();
+      if (kind !== 'accept' && reason.length < 1 && prefill(sub.id)) {
+        ta.value = prefill(sub.id);
+        note.hidden = false;
+        ta.focus();
+        return;
+      }
       if (kind !== 'accept' && reason.length < 1) { fail('Write what the supplier should clarify or change.'); ta.focus(); return; }
       if (reason.length > 2000) { fail('Use at most 2,000 characters.'); ta.focus(); return; }
       buttons.forEach(function (b) { b.disabled = true; });
@@ -226,8 +240,165 @@
       b.addEventListener('click', function () { submit(d[0]); });
       buttons.push(b); btns.appendChild(b);
     });
-    f.appendChild(label); f.appendChild(ta); f.appendChild(err); f.appendChild(btns);
+    f.appendChild(label); f.appendChild(ta); f.appendChild(note); f.appendChild(err); f.appendChild(btns);
     return f;
+  }
+
+  /* ---------- the AI check (v3.1) ---------- */
+  var KIND_LABEL = { missing: 'Missing', vague: 'Vague', inconsistent: 'Inconsistent', risky: 'Risky' };
+  var ACTION_LABEL = { accepted: 'Accepted', edited: 'Edited', dismissed: 'Dismissed' };
+  var CHECK_FAIL = 'We could not check this submission. Nothing was saved. Please try again.';
+  var FLAG_FAIL = 'We could not save this flag. Nothing was recorded. Please try again.';
+
+  function aiText(f) { return f.why + ' Question: ' + f.question; }
+  function qText(id) {
+    var q = Q.questions.filter(function (x) { return x.id === id; })[0];
+    return id + (q ? ' ' + q.text : '');
+  }
+  // The final texts of the accepted and edited flags of this submission, one per line; empty if none.
+  function prefill(subId) {
+    return (state.flags[subId] || []).filter(function (f) { return f.action !== 'dismissed' && f.final_text; })
+      .map(function (f) { return f.final_text; }).join('\n').slice(0, 2000);
+  }
+  function who(f) { return state.me && f.created_by === state.me.id ? state.me.display_name : 'Another user'; }
+
+  function reviewedList(sub) {
+    var box = el('div');
+    var list = state.flags[sub.id] || [];
+    if (!list.length) return box;
+    box.appendChild(el('h3', { text: 'Reviewed flags' }));
+    var ul = el('ul', { 'class': 'flags' });
+    list.forEach(function (f) {
+      var li = el('li', { 'class': 'flag' });
+      li.appendChild(el('div', { 'class': 'flag-head', text: qText(f.question_id) }));
+      li.appendChild(el('div', { 'class': 'meta', text: KIND_LABEL[f.kind] + ' · ' + ACTION_LABEL[f.action] + ' by ' + who(f) + ' on ' + TCD.fmtDate(f.created_at) }));
+      li.appendChild(el('p', { 'class': 'ans', text: f.action === 'dismissed' ? f.ai_text : f.final_text }));
+      if (f.action === 'dismissed') li.appendChild(el('p', { 'class': 'meta ans', text: 'Why it is not a concern: ' + f.dismiss_reason }));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    return box;
+  }
+
+  function flagItem(sub, runId, f) {
+    var li = el('li', { 'class': 'flag' });
+    li.appendChild(el('div', { 'class': 'flag-head', text: qText(f.question_id) }));
+    li.appendChild(el('div', { 'class': 'kind', text: KIND_LABEL[f.kind] }));
+    li.appendChild(el('p', { 'class': 'ans', text: f.why }));
+    li.appendChild(el('p', { 'class': 'ans', text: 'Question to the supplier: ' + f.question }));
+    var err = el('p', { 'class': 'msg', role: 'alert', hidden: 'hidden' });
+    var btns = el('div', { 'class': 'btns' });
+    var box = el('div', { hidden: 'hidden' });
+    var uid = 'f' + Math.random().toString(36).slice(2, 10);
+    var boxLabel = el('label', { 'for': uid, 'class': 'meta' });
+    var boxText = el('textarea', { 'class': 'reason', id: uid, maxlength: '1000' });
+    var save = el('button', { type: 'button', 'class': 'btn', text: 'Save' });
+    box.appendChild(boxLabel); box.appendChild(boxText);
+    var saveRow = el('div', { 'class': 'btns' }); saveRow.appendChild(save); box.appendChild(saveRow);
+    var mode = null;
+    var all = [];
+
+    function busy(on) { all.forEach(function (b) { b.disabled = on; }); }
+    function send(action, finalText, dismissReason) {
+      err.hidden = true; busy(true);
+      ctx.db.rpc('record_flag_review', {
+        p_run_id: runId, p_question_id: f.question_id, p_kind: f.kind, p_ai_text: aiText(f),
+        p_action: action, p_final_text: finalText, p_dismiss_reason: dismissReason
+      }).then(function (r) {
+        if (r.error || !r.data || !r.data.length) {
+          TCD.accessGone(ctx.db).then(function (gone) { if (gone) return; busy(false); err.textContent = FLAG_FAIL; err.hidden = false; });
+          return;
+        }
+        var saved = r.data[0];
+        (state.flags[sub.id] = state.flags[sub.id] || []).push({
+          id: saved.review_id, submission_id: sub.id, question_id: f.question_id, kind: f.kind, ai_text: aiText(f),
+          final_text: finalText, action: action, dismiss_reason: dismissReason, created_by: state.me && state.me.id, created_at: saved.created_at
+        });
+        li.removeChild(btns); if (box.parentNode) li.removeChild(box); err.hidden = true;
+        li.appendChild(el('p', { 'class': 'status-word', text: ACTION_LABEL[action] + ' on ' + TCD.fmtDate(saved.created_at) + '.' }));
+      }, function () { busy(false); err.textContent = FLAG_FAIL; err.hidden = false; });
+    }
+    function open(m) {
+      mode = m; err.hidden = true; box.hidden = false;
+      if (m === 'edit') { boxLabel.textContent = 'Change the text, then Save (up to 1,000 characters).'; boxText.value = aiText(f); }
+      else { boxLabel.textContent = 'Why is this not a concern?'; boxText.value = ''; }
+      boxText.focus();
+    }
+    save.addEventListener('click', function () {
+      var t = boxText.value.trim();
+      if (mode === 'edit') {
+        if (!t) { err.textContent = 'Write the text you want to keep, or choose Dismiss.'; err.hidden = false; boxText.focus(); return; }
+        if (t === aiText(f)) { err.textContent = 'The text is unchanged. Change it, or choose Accept.'; err.hidden = false; boxText.focus(); return; }
+        send('edited', t, null);
+      } else {
+        if (!t) { err.textContent = 'Write why this is not a concern.'; err.hidden = false; boxText.focus(); return; }
+        send('dismissed', null, t);
+      }
+    });
+    [['Accept', function () { box.hidden = true; send('accepted', aiText(f), null); }],
+     ['Edit', function () { open('edit'); }],
+     ['Dismiss', function () { open('dismiss'); }]].forEach(function (b) {
+      var btn = el('button', { type: 'button', 'class': 'btn', text: b[0] });
+      btn.addEventListener('click', b[1]);
+      all.push(btn); btns.appendChild(btn);
+    });
+    all.push(save);
+    li.appendChild(btns); li.appendChild(box); li.appendChild(err);
+    return li;
+  }
+
+  function aiPanel(sub) {
+    var p = el('div', { 'class': 'ai' });
+    p.appendChild(el('h3', { text: 'AI check' }));
+    p.appendChild(el('p', { 'class': 'meta', text: 'An AI reads this supplier\'s answers and points out what may need a question. It does not decide. Contact details are not sent.' }));
+    var run = el('button', { type: 'button', 'class': 'btn', text: 'Check with AI' });
+    var btns = el('div', { 'class': 'btns' }); btns.appendChild(run); p.appendChild(btns);
+    var out = el('div', { 'aria-live': 'polite' });
+    p.appendChild(out);
+    var reviewed = el('div');
+    reviewed.appendChild(reviewedList(sub));
+    p.appendChild(reviewed);
+
+    run.addEventListener('click', function () {
+      run.disabled = true; run.textContent = 'Checking';
+      clear(out);
+      clear(reviewed); reviewed.appendChild(reviewedList(sub));
+      ctx.db.auth.getSession().then(function (s) {
+        var token = s && s.data && s.data.session && s.data.session.access_token;
+        if (!token) throw new Error('no session');
+        return fetch('/.netlify/functions/check-submission', {
+          method: 'POST', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ submission_id: sub.id })
+        });
+      }).then(function (res) {
+        return res.json().then(function (body) { return { ok: res.ok, status: res.status, body: body }; });
+      }).then(function (r) {
+        run.disabled = false; run.textContent = 'Check with AI';
+        if (!r.ok || !r.body || !Array.isArray(r.body.flags)) {
+          // The two limits set at AI setup answer with their own plain message (shown as text, never HTML).
+          if ((r.status === 413 || r.status === 429) && r.body && typeof r.body.error === 'string') {
+            out.appendChild(el('p', { 'class': 'msg', role: 'alert', text: r.body.error }));
+            return;
+          }
+          TCD.accessGone(ctx.db).then(function (gone) { if (!gone) out.appendChild(el('p', { 'class': 'msg', role: 'alert', text: CHECK_FAIL })); });
+          return;
+        }
+        if (!r.body.flags.length) {
+          out.appendChild(el('p', { 'class': 'msg ok', text: 'Nothing to flag in this submission.' }));
+        } else {
+          out.appendChild(el('h3', { text: 'AI suggestions, not saved until you act' }));
+          var ul = el('ul', { 'class': 'flags' });
+          r.body.flags.forEach(function (f) { ul.appendChild(flagItem(sub, r.body.run_id, f)); });
+          out.appendChild(ul);
+        }
+        out.appendChild(el('p', { 'class': 'meta', text: 'Suggestions only. Your decision is the only judgement on record.' }));
+      }).catch(function () {
+        run.disabled = false; run.textContent = 'Check with AI';
+        out.appendChild(el('p', { 'class': 'msg', role: 'alert', text: CHECK_FAIL }));
+      });
+    });
+    return p;
   }
 
   /* ---------- lists ---------- */

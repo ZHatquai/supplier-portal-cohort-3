@@ -1,0 +1,64 @@
+{
+ "flags": [
+  {
+   "question_id": "S2-1",
+   "kind": "vague",
+   "why": "Answer to S2-1 reads \"tbc\".",
+   "question": "Can you complete S2-1?"
+  },
+  {
+   "question_id": "S2-2",
+   "kind": "vague",
+   "why": "Answer to S2-2 reads \"tbc\".",
+   "question": "Can you complete S2-2?"
+  },
+  {
+   "question_id": "S2-3",
+   "kind": "vague",
+   "why": "Answer to S2-3 reads \"tbc\".",
+   "question": "Can you complete S2-3?"
+  },
+  {
+   "question_id": "S2-4",
+   "kind": "vague",
+   "why": "Answer to S2-4 reads \"tbc\".",
+   "question": "Can you complete S2-4?"
+  },
+  {
+   "question_id": "S3-1",
+   "kind": "vague",
+   "why": "Answer to S3-1 reads \"tbc\".",
+   "question": "Can you complete S3-1?"
+  },
+  {
+   "question_id": "S3-2",
+   "kind": "vague",
+   "why": "Answer to S3-2 reads \"tbc\".",
+   "question": "Can you complete S3-2?"
+  },
+  {
+   "question_id": "S3-3",
+   "kind": "vague",
+   "why": "Answer to S3-3 reads \"tbc\".",
+   "question": "Can you complete S3-3?"
+  },
+  {
+   "question_id": "S4-1",
+   "kind": "vague",
+   "why": "Answer to S4-1 reads \"tbc\".",
+   "question": "Can you complete S4-1?"
+  },
+  {
+   "question_id": "S4-2",
+   "kind": "vague",
+   "why": "Answer to S4-2 reads \"tbc\".",
+   "question": "Can you complete S4-2?"
+  },
+  {
+   "question_id": "S5-1",
+   "kind": "vague",
+   "why": "Answer to S5-1 reads \"tbc\".",
+   "question": "Can you complete S5-1?"
+  }
+ ]
+}

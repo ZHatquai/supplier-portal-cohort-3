@@ -108,3 +108,10 @@ svg text{font-family:var(--tc-font-body)}
 @media(max-width:480px){.qrow>summary{grid-template-columns:28px minmax(0,1fr)}.qrow>summary .right{grid-column:2;text-align:left}.tally{justify-content:start}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .status-word{font-size:13px;font-weight:500;margin-top:var(--sm)}
+/* the AI check panel (v3.1): no lime, no colour; kinds are words */
+.ai{border-top:.5px solid var(--tc-stone);margin-top:var(--lg);padding-top:var(--sm)}
+.flags{display:grid;gap:var(--md);margin:var(--sm) 0;max-width:680px}
+.flag{border:.5px solid var(--tc-stone);background:var(--tc-white);padding:var(--md)}
+.flag-head{font-size:13px;font-weight:500}
+.flag .kind{font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;margin:var(--xs) 0}
+.flag p{font-size:14px;margin-top:var(--xs)}

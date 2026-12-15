@@ -1,0 +1,16 @@
+{
+ "decision": "accept",
+ "score": 4,
+ "flags": [
+  {
+   "question_id": "S3-2",
+   "kind": "risky",
+   "why": "The supplier answers \"Yes\" to PFAS use but the roadmap is empty.",
+   "question": "What is your timeline to phase out PFAS?",
+   "decision": "accept",
+   "score": 4,
+   "rank": 1,
+   "html": "<b>x</b>"
+  }
+ ]
+}
