@@ -6,7 +6,7 @@
 
 // The limits set at AI setup by the builder (14 December 2026), in one place.
 const LIMITS = {
-  answerTokens: 1500,    // answer cap
+  answerTokens: 3000,    // answer cap (raised from 1,500 by the builder on 15 December 2026: 1 of 4 real runs was cut off)
   inputChars: 20000,     // input cap: the whole message sent to the AI (instructions, question text, answers, notes)
   perPersonPerDay: 40,   // checks per person per Frankfurt calendar day, failed ones included
   aiTimeoutMs: 8000,     // inside Netlify's 10 seconds, so a slow reply is still logged as failed
